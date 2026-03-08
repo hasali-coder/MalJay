@@ -367,6 +367,14 @@ const AlbumDetail = () => {
           />
         )}
       </AnimatePresence>
+
+      {/* Spotify Search Modal */}
+      <SpotifySearchModal
+        open={spotifyModalOpen}
+        onClose={() => setSpotifyModalOpen(false)}
+        albumId={id!}
+        onTrackAdded={fetchAlbum}
+      />
     </div>
   );
 };
