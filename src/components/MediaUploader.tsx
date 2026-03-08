@@ -22,6 +22,7 @@ interface MediaUploaderProps {
 }
 
 const MAX_IMAGE_SIZE = 20 * 1024 * 1024; // 20MB
+const PARALLEL_BATCH_SIZE = 6;
 const MAX_VIDEO_SIZE = 50 * 1024 * 1024; // 50MB
 const MAX_VIDEO_DURATION = 60; // seconds
 const ACCEPTED_IMAGE_TYPES = ["image/jpeg", "image/png", "image/heic", "image/heif", "image/webp"];
@@ -29,7 +30,7 @@ const ACCEPTED_VIDEO_TYPES = ["video/mp4", "video/quicktime", "video/mov"];
 const ACCEPTED_TYPES = [...ACCEPTED_IMAGE_TYPES, ...ACCEPTED_VIDEO_TYPES];
 
 const compressImage = async (file: File, maxWidth = 1920, quality = 0.85): Promise<File> => {
-  if (file.size < 500 * 1024) return file; // Skip if < 500KB
+  if (file.size < 1024 * 1024) return file; // Skip if < 1MB
 
   return new Promise((resolve) => {
     const img = new Image();
@@ -128,7 +129,7 @@ export const MediaUploader = ({ albumId, onUploadComplete }: MediaUploaderProps)
     );
   };
 
-  const uploadSingleFile = async (uploadFile: UploadingFile) => {
+  const uploadSingleFile = async (uploadFile: UploadingFile, sortOrder: number) => {
     if (!user) return;
 
     setFiles((prev) =>
@@ -165,16 +166,6 @@ export const MediaUploader = ({ albumId, onUploadComplete }: MediaUploaderProps)
 
       const { data: urlData } = supabase.storage.from("media").getPublicUrl(filePath);
 
-      // Get current max sort_order
-      const { data: maxOrderData } = await supabase
-        .from("media")
-        .select("sort_order")
-        .eq("album_id", albumId)
-        .order("sort_order", { ascending: false })
-        .limit(1);
-
-      const nextOrder = (maxOrderData?.[0]?.sort_order ?? -1) + 1;
-
       setFiles((prev) =>
         prev.map((f) => (f.id === uploadFile.id ? { ...f, progress: 85 } : f))
       );
@@ -184,7 +175,7 @@ export const MediaUploader = ({ albumId, onUploadComplete }: MediaUploaderProps)
         user_id: user.id,
         file_url: urlData.publicUrl,
         media_type: uploadFile.mediaType,
-        sort_order: nextOrder,
+        sort_order: sortOrder,
       });
 
       if (dbError) throw dbError;
@@ -210,10 +201,22 @@ export const MediaUploader = ({ albumId, onUploadComplete }: MediaUploaderProps)
 
     setIsUploading(true);
 
-    // Upload in parallel batches of 3
-    for (let i = 0; i < queued.length; i += 3) {
-      const batch = queued.slice(i, i + 3);
-      await Promise.all(batch.map(uploadSingleFile));
+    // Fetch max sort_order once before all uploads
+    const { data: maxOrderData } = await supabase
+      .from("media")
+      .select("sort_order")
+      .eq("album_id", albumId)
+      .order("sort_order", { ascending: false })
+      .limit(1);
+
+    let nextOrder = (maxOrderData?.[0]?.sort_order ?? -1) + 1;
+
+    // Upload in parallel batches
+    for (let i = 0; i < queued.length; i += PARALLEL_BATCH_SIZE) {
+      const batch = queued.slice(i, i + PARALLEL_BATCH_SIZE);
+      await Promise.allSettled(
+        batch.map((file, idx) => uploadSingleFile(file, nextOrder + i + idx))
+      );
     }
 
     setIsUploading(false);
@@ -224,7 +227,6 @@ export const MediaUploader = ({ albumId, onUploadComplete }: MediaUploaderProps)
 
     if (errorCount === 0) {
       toast.success(`${successCount} file${successCount > 1 ? "s" : ""} uploaded`);
-      // Clear completed files after a delay
       setTimeout(() => {
         setFiles((prev) => prev.filter((f) => f.status !== "done"));
       }, 1500);
