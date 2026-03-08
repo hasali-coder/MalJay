@@ -64,7 +64,6 @@ const Home = () => {
       const { data } = await supabase
         .from("albums")
         .select("*")
-        .eq("user_id", user.id)
         .order("created_at", { ascending: false })
         .limit(5);
       setAlbums((data as any) || []);
@@ -77,7 +76,7 @@ const Home = () => {
       .channel("albums-home")
       .on(
         "postgres_changes",
-        { event: "*", schema: "public", table: "albums", filter: `user_id=eq.${user.id}` },
+        { event: "*", schema: "public", table: "albums" },
         () => { fetchAlbums(); }
       )
       .subscribe();

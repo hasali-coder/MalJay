@@ -45,12 +45,10 @@ const InsightsChart = () => {
         supabase
           .from("media")
           .select("created_at")
-          .eq("user_id", user.id)
           .gte("created_at", since),
         supabase
           .from("albums")
           .select("created_at")
-          .eq("user_id", user.id)
           .gte("created_at", since),
       ]);
       setMediaRows((mediaRes.data as any) || []);
