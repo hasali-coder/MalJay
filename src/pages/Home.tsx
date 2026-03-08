@@ -131,6 +131,9 @@ const Home = () => {
           </motion.div>
         </div>
 
+        {/* Insights */}
+        <InsightsChart />
+
         {/* Recent Albums */}
         <div className="mb-6">
           <div className="flex items-center justify-between mb-4">
