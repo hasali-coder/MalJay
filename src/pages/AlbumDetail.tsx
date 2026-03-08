@@ -400,6 +400,24 @@ const AlbumDetail = () => {
           onSaved={fetchAlbum}
         />
       )}
+
+      {/* Delete Confirmation */}
+      <AlertDialog open={deleteOpen} onOpenChange={setDeleteOpen}>
+        <AlertDialogContent className="bg-card border-border">
+          <AlertDialogHeader>
+            <AlertDialogTitle className="font-display text-foreground">Delete this escape?</AlertDialogTitle>
+            <AlertDialogDescription className="font-body text-muted-foreground">
+              This will permanently delete the album, all photos, and soundtracks. This action cannot be undone.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel className="font-body">Cancel</AlertDialogCancel>
+            <AlertDialogAction onClick={deleteAlbum} className="bg-destructive text-destructive-foreground hover:bg-destructive/90 font-body">
+              Delete
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 };
