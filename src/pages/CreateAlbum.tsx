@@ -150,6 +150,34 @@ const CreateAlbum = () => {
             )}
           </div>
 
+          {/* Escape Date */}
+          <div>
+            <label className="flex items-center gap-2 text-sm font-body text-muted-foreground mb-2">
+              <CalendarIcon className="w-4 h-4 shrink-0" /> Date of Escape
+            </label>
+            <Popover>
+              <PopoverTrigger asChild>
+                <button className={`${inputClasses} text-left flex items-center justify-between`}>
+                  <span className={escapeDate ? "text-[hsl(222,60%,8%)]" : "text-[hsl(222,60%,8%/0.5)]"}>
+                    {escapeDate ? format(escapeDate, "PPP") : "Pick a date"}
+                  </span>
+                  <CalendarIcon className="w-4 h-4 text-muted-foreground" />
+                </button>
+              </PopoverTrigger>
+              <PopoverContent className="w-auto p-0" align="start">
+                <CalendarPicker
+                  mode="single"
+                  selected={escapeDate}
+                  onSelect={setEscapeDate}
+                  disabled={(date) => date > new Date()}
+                  initialFocus
+                  className={cn("p-3 pointer-events-auto")}
+                />
+              </PopoverContent>
+            </Popover>
+            <p className="text-xs text-muted-foreground/70 font-body mt-1.5 ml-1">When did this escape happen?</p>
+          </div>
+
           {/* Mood */}
           <div>
             <label className="flex items-center gap-2 text-sm font-body text-muted-foreground mb-2">
