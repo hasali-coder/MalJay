@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { Plus, MapPin, Music, Calendar, ChevronRight } from "lucide-react";
+import { Plus, MapPin, Music, Calendar, ChevronRight, LogOut } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { format } from "date-fns";
@@ -38,7 +38,7 @@ const getYearProgress = () => {
 const Home = () => {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
-  const { user } = useAuth();
+  const { user, signOut } = useAuth();
   const { quarter, daysLeft } = getQuarterInfo();
   const yearProgress = getYearProgress();
   const [albums, setAlbums] = useState<Album[]>([]);
@@ -88,11 +88,18 @@ const Home = () => {
     <div className="min-h-screen bg-background grain pb-24">
       <div className="max-w-[1200px] mx-auto px-4 sm:px-6">
         {/* Header */}
-        <div className="pt-12 pb-6">
+        <div className="pt-12 pb-6 flex items-start justify-between">
           <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }}>
             <p className="text-sm text-muted-foreground font-body mb-1">Welcome back</p>
             <h1 className="text-2xl font-display font-bold text-foreground">Your Escapes</h1>
           </motion.div>
+          <button
+            onClick={async () => { await signOut(); navigate("/login"); }}
+            className="mt-1 p-2 rounded-xl text-muted-foreground hover:text-foreground hover:bg-secondary transition-all"
+            title="Sign out"
+          >
+            <LogOut className="w-5 h-5" />
+          </button>
         </div>
 
         {/* Stats bar */}
