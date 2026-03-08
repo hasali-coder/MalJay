@@ -6,6 +6,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { format } from "date-fns";
 import { toast } from "sonner";
+import InsightsChart from "@/components/InsightsChart";
 
 interface Album {
   id: string;
@@ -129,6 +130,9 @@ const Home = () => {
             </div>
           </motion.div>
         </div>
+
+        {/* Insights */}
+        <InsightsChart />
 
         {/* Recent Albums */}
         <div className="mb-6">
