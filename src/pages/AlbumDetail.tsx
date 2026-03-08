@@ -105,6 +105,15 @@ const AlbumDetail = () => {
     toast.success("Photo deleted");
   };
 
+  const deleteAlbum = async () => {
+    if (!id) return;
+    await supabase.from("media").delete().eq("album_id", id);
+    await supabase.from("soundtracks").delete().eq("album_id", id);
+    await supabase.from("albums").delete().eq("id", id);
+    toast.success("Album deleted");
+    navigate("/home");
+  };
+
   const heroTitle = album?.location ? `${album.location} Escaped` : album?.title || "Your Escape";
   const coverUrl = album?.cover_url || media[0]?.file_url || "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=800&h=1000&fit=crop";
 
