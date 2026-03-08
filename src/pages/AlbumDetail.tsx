@@ -62,6 +62,8 @@ const AlbumDetail = () => {
   const [spotifyModalOpen, setSpotifyModalOpen] = useState(false);
   const [editOpen, setEditOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
+  const [selectMode, setSelectMode] = useState(false);
+  const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const spotify = useSpotifyConnection();
 
   const fetchAlbum = useCallback(async () => {
