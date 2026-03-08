@@ -2,27 +2,76 @@ import { useState } from "react";
 import { motion } from "framer-motion";
 import { useNavigate } from "react-router-dom";
 import { ArrowLeft, Eye, EyeOff } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/contexts/AuthContext";
+import { useToast } from "@/hooks/use-toast";
 
 const Login = () => {
   const navigate = useNavigate();
+  const { user } = useAuth();
+  const { toast } = useToast();
   const [isSignUp, setIsSignUp] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [name, setName] = useState("");
+  const [loading, setLoading] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  // Redirect if already logged in
+  if (user) {
+    navigate("/home", { replace: true });
+    return null;
+  }
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    // TODO: Connect to auth
-    navigate("/home");
+    setLoading(true);
+
+    try {
+      if (isSignUp) {
+        const { error } = await supabase.auth.signUp({
+          email,
+          password,
+          options: {
+            data: { full_name: name },
+            emailRedirectTo: window.location.origin,
+          },
+        });
+        if (error) throw error;
+        toast({
+          title: "Check your email",
+          description: "We sent you a confirmation link to verify your account.",
+        });
+      } else {
+        const { error } = await supabase.auth.signInWithPassword({ email, password });
+        if (error) throw error;
+        navigate("/home");
+      }
+    } catch (error: any) {
+      toast({
+        title: "Error",
+        description: error.message,
+        variant: "destructive",
+      });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleGoogleSignIn = async () => {
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: "google",
+      options: { redirectTo: `${window.location.origin}/home` },
+    });
+    if (error) {
+      toast({ title: "Error", description: error.message, variant: "destructive" });
+    }
   };
 
   return (
     <div className="min-h-screen bg-background grain flex flex-col">
-      {/* Ambient glow */}
       <div className="fixed top-0 left-1/2 -translate-x-1/2 w-[500px] h-[500px] rounded-full bg-glow/5 blur-[120px] pointer-events-none" />
 
-      {/* Header */}
       <div className="p-4">
         <button
           onClick={() => navigate("/")}
@@ -33,7 +82,6 @@ const Login = () => {
         </button>
       </div>
 
-      {/* Form */}
       <div className="flex-1 flex items-center justify-center px-6 pb-12">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -71,6 +119,7 @@ const Login = () => {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="you@example.com"
+                required
                 className="w-full px-4 py-3.5 rounded-xl bg-secondary border border-border text-foreground placeholder:text-muted-foreground font-body focus:outline-none focus:ring-2 focus:ring-primary/50 transition-all"
               />
             </div>
@@ -83,6 +132,8 @@ const Login = () => {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••"
+                  required
+                  minLength={6}
                   className="w-full px-4 py-3.5 rounded-xl bg-secondary border border-border text-foreground placeholder:text-muted-foreground font-body focus:outline-none focus:ring-2 focus:ring-primary/50 transition-all pr-12"
                 />
                 <button
@@ -99,22 +150,24 @@ const Login = () => {
               whileHover={{ scale: 1.01 }}
               whileTap={{ scale: 0.99 }}
               type="submit"
-              className="w-full py-4 rounded-xl bg-gradient-warm text-primary-foreground font-display font-semibold text-lg shadow-glow transition-all mt-6"
+              disabled={loading}
+              className="w-full py-4 rounded-xl bg-gradient-warm text-primary-foreground font-display font-semibold text-lg shadow-glow transition-all mt-6 disabled:opacity-50"
             >
-              {isSignUp ? "Create Account" : "Sign In"}
+              {loading ? "Please wait..." : isSignUp ? "Create Account" : "Sign In"}
             </motion.button>
           </form>
 
-          {/* Divider */}
           <div className="flex items-center gap-3 my-6">
             <div className="flex-1 h-px bg-border" />
             <span className="text-xs text-muted-foreground font-body">or</span>
             <div className="flex-1 h-px bg-border" />
           </div>
 
-          {/* Social buttons */}
           <div className="space-y-3">
-            <button className="w-full py-3.5 rounded-xl glass text-foreground font-body font-medium flex items-center justify-center gap-3 hover:border-primary/20 transition-all">
+            <button
+              onClick={handleGoogleSignIn}
+              className="w-full py-3.5 rounded-xl glass text-foreground font-body font-medium flex items-center justify-center gap-3 hover:border-primary/20 transition-all"
+            >
               <svg className="w-5 h-5" viewBox="0 0 24 24">
                 <path fill="currentColor" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z" />
                 <path fill="currentColor" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" />
@@ -125,7 +178,6 @@ const Login = () => {
             </button>
           </div>
 
-          {/* Toggle */}
           <p className="text-center text-sm text-muted-foreground font-body mt-8">
             {isSignUp ? "Already have an account?" : "Don't have an account?"}{" "}
             <button
