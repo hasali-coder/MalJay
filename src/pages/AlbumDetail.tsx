@@ -535,6 +535,17 @@ const AlbumDetail = () => {
           </div>
         </DialogContent>
       </Dialog>
+
+      {/* Wrap Viewer */}
+      {album && (
+        <WrapViewer
+          open={wrapOpen}
+          onClose={() => setWrapOpen(false)}
+          album={album}
+          media={media}
+          trackCount={tracks.length}
+        />
+      )}
     </div>
   );
 };
