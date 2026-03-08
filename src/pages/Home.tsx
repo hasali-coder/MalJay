@@ -61,6 +61,11 @@ const Home = () => {
 
   useEffect(() => {
     if (!user) return;
+
+    // Fetch profile
+    supabase.from("profiles").select("display_name, avatar_url").eq("id", user.id).single()
+      .then(({ data }) => { if (data) setProfile(data); });
+
     const fetchAlbums = async () => {
       const { data } = await supabase
         .from("albums")
