@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { useNavigate, useParams } from "react-router-dom";
 import {
   ArrowLeft, Heart, Play, MapPin, Calendar, Music, Plus, Share2,
-  MoreHorizontal, Image, X, ChevronLeft, ChevronRight, Download,
+  MoreHorizontal, Image, X, ChevronLeft, ChevronRight,
   Trash2, Edit3, Star, Sparkles, Loader2
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
