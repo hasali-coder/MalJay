@@ -144,7 +144,18 @@ const Login = () => {
                 >
                   {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                 </button>
-              </div>
+              {!isSignUp && (
+                <div className="text-right mt-1">
+                  <button
+                    type="button"
+                    onClick={() => navigate("/forgot-password")}
+                    className="text-xs text-muted-foreground hover:text-primary font-body transition-colors"
+                  >
+                    Forgot password?
+                  </button>
+                </div>
+              )}
+            </div>
             </div>
 
             <motion.button
