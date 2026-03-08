@@ -36,11 +36,26 @@ const getYearProgress = () => {
 
 const Home = () => {
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
   const { user } = useAuth();
   const { quarter, daysLeft } = getQuarterInfo();
   const yearProgress = getYearProgress();
   const [albums, setAlbums] = useState<Album[]>([]);
   const [loading, setLoading] = useState(true);
+
+  // Handle Spotify callback
+  useEffect(() => {
+    const spotifyStatus = searchParams.get("spotify");
+    if (spotifyStatus === "connected") {
+      toast.success("Spotify connected ✓");
+      searchParams.delete("spotify");
+      setSearchParams(searchParams, { replace: true });
+    } else if (spotifyStatus === "error") {
+      toast.error("Spotify connection failed. Please try again.");
+      searchParams.delete("spotify");
+      setSearchParams(searchParams, { replace: true });
+    }
+  }, [searchParams, setSearchParams]);
 
   useEffect(() => {
     if (!user) return;
