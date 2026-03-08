@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { Plus, MapPin, Music, Calendar, ChevronRight, LogOut } from "lucide-react";
+import { Plus, MapPin, Music, Calendar, ChevronRight, LogOut, Settings } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { format } from "date-fns";
@@ -93,13 +93,22 @@ const Home = () => {
             <p className="text-sm text-muted-foreground font-body mb-1">Welcome back</p>
             <h1 className="text-2xl font-display font-bold text-foreground">Your Escapes</h1>
           </motion.div>
-          <button
-            onClick={async () => { await signOut(); navigate("/login"); }}
-            className="mt-1 p-2 rounded-xl text-muted-foreground hover:text-foreground hover:bg-secondary transition-all"
-            title="Sign out"
-          >
-            <LogOut className="w-5 h-5" />
-          </button>
+          <div className="flex items-center gap-1 mt-1">
+            <button
+              onClick={() => navigate("/settings")}
+              className="p-2 rounded-xl text-muted-foreground hover:text-foreground hover:bg-secondary transition-all"
+              title="Settings"
+            >
+              <Settings className="w-5 h-5" />
+            </button>
+            <button
+              onClick={async () => { await signOut(); navigate("/login"); }}
+              className="p-2 rounded-xl text-muted-foreground hover:text-foreground hover:bg-secondary transition-all"
+              title="Sign out"
+            >
+              <LogOut className="w-5 h-5" />
+            </button>
+          </div>
         </div>
 
         {/* Stats bar */}
