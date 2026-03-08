@@ -64,7 +64,6 @@ const Home = () => {
       const { data } = await supabase
         .from("albums")
         .select("*")
-        .eq("user_id", user.id)
         .order("created_at", { ascending: false })
         .limit(5);
       setAlbums((data as any) || []);
