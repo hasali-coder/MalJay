@@ -457,6 +457,10 @@ const AlbumDetail = () => {
             onNavigate={setLightboxIndex}
             onToggleFavorite={toggleFavorite}
             onDelete={deletePhoto}
+            onUpdateCaption={async (mediaId, caption) => {
+              await supabase.from("media").update({ caption }).eq("id", mediaId);
+              setMedia((prev) => prev.map((m) => m.id === mediaId ? { ...m, caption } : m));
+            }}
           />
         )}
       </AnimatePresence>
