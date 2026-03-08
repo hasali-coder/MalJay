@@ -103,7 +103,7 @@ const Home = () => {
       </div>
 
       {/* Recent Albums */}
-      <div className="px-5 mb-6">
+      <div className="mb-6">
         <div className="flex items-center justify-between mb-4">
           <h2 className="text-lg font-display font-semibold text-foreground">Recent Escapes</h2>
           <button className="text-sm text-primary font-body flex items-center gap-1">
