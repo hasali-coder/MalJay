@@ -6,7 +6,7 @@ import {
   ArrowLeft, Heart, Play, MapPin, Calendar, Music, Plus, Share2,
   MoreHorizontal, Image, X, ChevronLeft, ChevronRight,
   Trash2, Edit3, Star, Sparkles, Loader2, CheckCircle2,
-  Pencil, PlusCircle, MessageSquare
+  Pencil, PlusCircle, MessageSquare, ImageIcon
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
@@ -65,6 +65,8 @@ const AlbumDetail = () => {
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [selectMode, setSelectMode] = useState(false);
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
+  const [uploadingCover, setUploadingCover] = useState(false);
+  const coverInputRef = useRef<HTMLInputElement>(null);
   const spotify = useSpotifyConnection();
 
   const fetchAlbum = useCallback(async () => {
@@ -136,6 +138,27 @@ const AlbumDetail = () => {
     navigate("/home");
   };
 
+  const handleCoverUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file || !id || !user) return;
+    setUploadingCover(true);
+    try {
+      const ext = file.name.split(".").pop();
+      const path = `${user.id}/covers/${id}.${ext}`;
+      const { error: uploadError } = await supabase.storage.from("media").upload(path, file, { upsert: true });
+      if (uploadError) throw uploadError;
+      const { data: { publicUrl } } = supabase.storage.from("media").getPublicUrl(path);
+      await supabase.from("albums").update({ cover_url: publicUrl }).eq("id", id);
+      setAlbum((prev) => prev ? { ...prev, cover_url: publicUrl } : prev);
+      toast.success("Cover photo updated");
+    } catch (err: any) {
+      toast.error(err.message || "Failed to upload cover");
+    } finally {
+      setUploadingCover(false);
+      if (coverInputRef.current) coverInputRef.current.value = "";
+    }
+  };
+
   const heroTitle = album?.location ? `${album.location} Escaped` : album?.title || "Your Escape";
   const coverUrl = album?.cover_url || media[0]?.file_url || "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=800&h=1000&fit=crop";
 
@@ -173,9 +196,19 @@ const AlbumDetail = () => {
                   </button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end" className="bg-card border-border">
+                  <DropdownMenuItem onClick={() => coverInputRef.current?.click()} className="gap-2 text-foreground">
+                    <ImageIcon className="w-4 h-4" /> {uploadingCover ? "Uploading…" : "Change Cover Photo"}
+                  </DropdownMenuItem>
                   <DropdownMenuItem onClick={() => setEditOpen(true)} className="gap-2 text-foreground"><Edit3 className="w-4 h-4" /> Edit Album</DropdownMenuItem>
                   <DropdownMenuItem onClick={() => setDeleteOpen(true)} className="gap-2 text-destructive"><Trash2 className="w-4 h-4" /> Delete Album</DropdownMenuItem>
                 </DropdownMenuContent>
+                <input
+                  ref={coverInputRef}
+                  type="file"
+                  accept="image/*"
+                  className="hidden"
+                  onChange={handleCoverUpload}
+                />
               </DropdownMenu>
             </div>
           </div>
