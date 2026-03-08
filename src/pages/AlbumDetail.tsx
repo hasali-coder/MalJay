@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { useNavigate, useParams } from "react-router-dom";
 import {
   ArrowLeft, Heart, Play, MapPin, Calendar, Music, Plus, Share2,
-  MoreHorizontal, Image, X, ChevronLeft, ChevronRight, Download,
+  MoreHorizontal, Image, X, ChevronLeft, ChevronRight,
   Trash2, Edit3, Star, Sparkles, Loader2
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
@@ -11,6 +11,10 @@ import { useAuth } from "@/contexts/AuthContext";
 import { format } from "date-fns";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
+import {
+  AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
+  AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger
 } from "@/components/ui/dropdown-menu";
@@ -60,6 +64,7 @@ const AlbumDetail = () => {
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   const [spotifyModalOpen, setSpotifyModalOpen] = useState(false);
   const [editOpen, setEditOpen] = useState(false);
+  const [deleteOpen, setDeleteOpen] = useState(false);
   const spotify = useSpotifyConnection();
 
   const fetchAlbum = useCallback(async () => {
@@ -104,6 +109,15 @@ const AlbumDetail = () => {
     toast.success("Photo deleted");
   };
 
+  const deleteAlbum = async () => {
+    if (!id) return;
+    await supabase.from("media").delete().eq("album_id", id);
+    await supabase.from("soundtracks").delete().eq("album_id", id);
+    await supabase.from("albums").delete().eq("id", id);
+    toast.success("Album deleted");
+    navigate("/home");
+  };
+
   const heroTitle = album?.location ? `${album.location} Escaped` : album?.title || "Your Escape";
   const coverUrl = album?.cover_url || media[0]?.file_url || "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=800&h=1000&fit=crop";
 
@@ -142,8 +156,7 @@ const AlbumDetail = () => {
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end" className="bg-card border-border">
                   <DropdownMenuItem onClick={() => setEditOpen(true)} className="gap-2 text-foreground"><Edit3 className="w-4 h-4" /> Edit Album</DropdownMenuItem>
-                  <DropdownMenuItem className="gap-2 text-foreground"><Download className="w-4 h-4" /> Download All</DropdownMenuItem>
-                  <DropdownMenuItem className="gap-2 text-destructive"><Trash2 className="w-4 h-4" /> Delete Album</DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => setDeleteOpen(true)} className="gap-2 text-destructive"><Trash2 className="w-4 h-4" /> Delete Album</DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
             </div>
@@ -387,6 +400,24 @@ const AlbumDetail = () => {
           onSaved={fetchAlbum}
         />
       )}
+
+      {/* Delete Confirmation */}
+      <AlertDialog open={deleteOpen} onOpenChange={setDeleteOpen}>
+        <AlertDialogContent className="bg-card border-border">
+          <AlertDialogHeader>
+            <AlertDialogTitle className="font-display text-foreground">Delete this escape?</AlertDialogTitle>
+            <AlertDialogDescription className="font-body text-muted-foreground">
+              This will permanently delete the album, all photos, and soundtracks. This action cannot be undone.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel className="font-body">Cancel</AlertDialogCancel>
+            <AlertDialogAction onClick={deleteAlbum} className="bg-destructive text-destructive-foreground hover:bg-destructive/90 font-body">
+              Delete
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 };
