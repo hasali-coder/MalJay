@@ -17,6 +17,7 @@ import {
 import { toast } from "sonner";
 import { MediaUploader } from "@/components/MediaUploader";
 import { SpotifySearchModal, useSpotifyConnection } from "@/components/SpotifyIntegration";
+import { EditAlbumDialog } from "@/components/EditAlbumDialog";
 
 interface Album {
   id: string;
@@ -58,6 +59,7 @@ const AlbumDetail = () => {
   const [loading, setLoading] = useState(true);
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   const [spotifyModalOpen, setSpotifyModalOpen] = useState(false);
+  const [editOpen, setEditOpen] = useState(false);
   const spotify = useSpotifyConnection();
 
   const fetchAlbum = useCallback(async () => {
@@ -139,7 +141,7 @@ const AlbumDetail = () => {
                   </button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end" className="bg-card border-border">
-                  <DropdownMenuItem className="gap-2 text-foreground"><Edit3 className="w-4 h-4" /> Edit Album</DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => setEditOpen(true)} className="gap-2 text-foreground"><Edit3 className="w-4 h-4" /> Edit Album</DropdownMenuItem>
                   <DropdownMenuItem className="gap-2 text-foreground"><Download className="w-4 h-4" /> Download All</DropdownMenuItem>
                   <DropdownMenuItem className="gap-2 text-destructive"><Trash2 className="w-4 h-4" /> Delete Album</DropdownMenuItem>
                 </DropdownMenuContent>
@@ -375,6 +377,16 @@ const AlbumDetail = () => {
         albumId={id!}
         onTrackAdded={fetchAlbum}
       />
+
+      {/* Edit Album Dialog */}
+      {album && (
+        <EditAlbumDialog
+          open={editOpen}
+          onClose={() => setEditOpen(false)}
+          album={album}
+          onSaved={fetchAlbum}
+        />
+      )}
     </div>
   );
 };
