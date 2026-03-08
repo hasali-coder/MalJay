@@ -1,11 +1,12 @@
 // Album Detail Page
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState, useCallback, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useNavigate, useParams } from "react-router-dom";
 import {
   ArrowLeft, Heart, Play, MapPin, Calendar, Music, Plus, Share2,
   MoreHorizontal, Image, X, ChevronLeft, ChevronRight,
-  Trash2, Edit3, Star, Sparkles, Loader2, CheckCircle2
+  Trash2, Edit3, Star, Sparkles, Loader2, CheckCircle2,
+  Pencil, PlusCircle, MessageSquare
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
