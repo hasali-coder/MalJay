@@ -38,7 +38,7 @@ const getYearProgress = () => {
 const Home = () => {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
-  const { user } = useAuth();
+  const { user, signOut } = useAuth();
   const { quarter, daysLeft } = getQuarterInfo();
   const yearProgress = getYearProgress();
   const [albums, setAlbums] = useState<Album[]>([]);
