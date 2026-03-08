@@ -141,7 +141,7 @@ const AlbumDetail = () => {
                   </button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end" className="bg-card border-border">
-                  <DropdownMenuItem className="gap-2 text-foreground"><Edit3 className="w-4 h-4" /> Edit Album</DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => setEditOpen(true)} className="gap-2 text-foreground"><Edit3 className="w-4 h-4" /> Edit Album</DropdownMenuItem>
                   <DropdownMenuItem className="gap-2 text-foreground"><Download className="w-4 h-4" /> Download All</DropdownMenuItem>
                   <DropdownMenuItem className="gap-2 text-destructive"><Trash2 className="w-4 h-4" /> Delete Album</DropdownMenuItem>
                 </DropdownMenuContent>
