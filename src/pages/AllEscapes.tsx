@@ -42,7 +42,6 @@ const AllEscapes = () => {
       const { data } = await supabase
         .from("albums")
         .select("*")
-        .eq("user_id", user.id)
         .order("created_at", { ascending: false });
       setAlbums((data as any) || []);
       setLoading(false);

@@ -76,7 +76,7 @@ const Home = () => {
       .channel("albums-home")
       .on(
         "postgres_changes",
-        { event: "*", schema: "public", table: "albums", filter: `user_id=eq.${user.id}` },
+        { event: "*", schema: "public", table: "albums" },
         () => { fetchAlbums(); }
       )
       .subscribe();
