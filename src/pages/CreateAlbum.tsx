@@ -22,6 +22,7 @@ const CreateAlbum = () => {
   const [tags, setTags] = useState<string[]>([]);
   const [tagInput, setTagInput] = useState("");
   const [mood, setMood] = useState("");
+  const [escapeDate, setEscapeDate] = useState<Date | undefined>(new Date());
   const [showOccasions, setShowOccasions] = useState(false);
   const [errors, setErrors] = useState<{ location?: string; occasion?: string }>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
