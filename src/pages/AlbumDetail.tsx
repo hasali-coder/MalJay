@@ -20,6 +20,7 @@ import { toast } from "sonner";
 import { MediaUploader } from "@/components/MediaUploader";
 import { SpotifySearchModal, useSpotifyConnection } from "@/components/SpotifyIntegration";
 import { EditAlbumDialog } from "@/components/EditAlbumDialog";
+import WrapViewer from "@/components/WrapViewer";
 
 interface Album {
   id: string;
@@ -66,6 +67,7 @@ const AlbumDetail = () => {
   const [selectMode, setSelectMode] = useState(false);
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [uploadingCover, setUploadingCover] = useState(false);
+  const [wrapOpen, setWrapOpen] = useState(false);
   const coverInputRef = useRef<HTMLInputElement>(null);
   const spotify = useSpotifyConnection();
 
@@ -252,7 +254,7 @@ const AlbumDetail = () => {
         {/* Generate Wrap CTA */}
         <div className="py-6">
           <button
-            onClick={() => toast.info("Wrap generator coming soon!")}
+            onClick={() => setWrapOpen(true)}
             className="w-full p-4 rounded-xl glass border-glow/20 hover:border-glow/40 transition-all flex items-center gap-4"
           >
             <div className="w-12 h-12 rounded-xl bg-gradient-warm flex items-center justify-center flex-shrink-0">
@@ -533,6 +535,17 @@ const AlbumDetail = () => {
           </div>
         </DialogContent>
       </Dialog>
+
+      {/* Wrap Viewer */}
+      {album && (
+        <WrapViewer
+          open={wrapOpen}
+          onClose={() => setWrapOpen(false)}
+          album={album}
+          media={media}
+          trackCount={tracks.length}
+        />
+      )}
     </div>
   );
 };
