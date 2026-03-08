@@ -14,7 +14,160 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      albums: {
+        Row: {
+          cover_url: string | null
+          created_at: string
+          id: string
+          location: string | null
+          mood: string | null
+          notes: string | null
+          occasion: string | null
+          tags: string[] | null
+          title: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          cover_url?: string | null
+          created_at?: string
+          id?: string
+          location?: string | null
+          mood?: string | null
+          notes?: string | null
+          occasion?: string | null
+          tags?: string[] | null
+          title: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          cover_url?: string | null
+          created_at?: string
+          id?: string
+          location?: string | null
+          mood?: string | null
+          notes?: string | null
+          occasion?: string | null
+          tags?: string[] | null
+          title?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      media: {
+        Row: {
+          album_id: string
+          caption: string | null
+          created_at: string
+          file_url: string
+          id: string
+          is_favorite: boolean
+          media_type: string
+          sort_order: number
+          user_id: string
+        }
+        Insert: {
+          album_id: string
+          caption?: string | null
+          created_at?: string
+          file_url: string
+          id?: string
+          is_favorite?: boolean
+          media_type?: string
+          sort_order?: number
+          user_id: string
+        }
+        Update: {
+          album_id?: string
+          caption?: string | null
+          created_at?: string
+          file_url?: string
+          id?: string
+          is_favorite?: boolean
+          media_type?: string
+          sort_order?: number
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "media_album_id_fkey"
+            columns: ["album_id"]
+            isOneToOne: false
+            referencedRelation: "albums"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      profiles: {
+        Row: {
+          avatar_url: string | null
+          created_at: string
+          display_name: string | null
+          id: string
+          updated_at: string
+        }
+        Insert: {
+          avatar_url?: string | null
+          created_at?: string
+          display_name?: string | null
+          id: string
+          updated_at?: string
+        }
+        Update: {
+          avatar_url?: string | null
+          created_at?: string
+          display_name?: string | null
+          id?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      soundtracks: {
+        Row: {
+          album_id: string
+          artist: string | null
+          created_at: string
+          id: string
+          is_main: boolean
+          sort_order: number
+          spotify_track_id: string | null
+          track_name: string
+          user_id: string
+        }
+        Insert: {
+          album_id: string
+          artist?: string | null
+          created_at?: string
+          id?: string
+          is_main?: boolean
+          sort_order?: number
+          spotify_track_id?: string | null
+          track_name: string
+          user_id: string
+        }
+        Update: {
+          album_id?: string
+          artist?: string | null
+          created_at?: string
+          id?: string
+          is_main?: boolean
+          sort_order?: number
+          spotify_track_id?: string | null
+          track_name?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "soundtracks_album_id_fkey"
+            columns: ["album_id"]
+            isOneToOne: false
+            referencedRelation: "albums"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
