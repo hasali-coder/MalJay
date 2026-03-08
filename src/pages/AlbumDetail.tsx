@@ -16,6 +16,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { toast } from "sonner";
 import { MediaUploader } from "@/components/MediaUploader";
+import { SpotifySearchModal, useSpotifyConnection } from "@/components/SpotifyIntegration";
 
 interface Album {
   id: string;
@@ -56,6 +57,8 @@ const AlbumDetail = () => {
   const [tracks, setTracks] = useState<Track[]>([]);
   const [loading, setLoading] = useState(true);
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
+  const [spotifyModalOpen, setSpotifyModalOpen] = useState(false);
+  const spotify = useSpotifyConnection();
 
   const fetchAlbum = useCallback(async () => {
     if (!id || !user) return;
@@ -203,10 +206,40 @@ const AlbumDetail = () => {
             <h2 className="text-lg font-display font-semibold text-foreground flex items-center gap-2">
               <Music className="w-5 h-5 text-glow" /> Soundtrack
             </h2>
-            <button className="text-sm text-glow font-body flex items-center gap-1 hover:opacity-80 transition-opacity">
-              <Plus className="w-4 h-4" /> Add from Spotify
-            </button>
+            {spotify.connected ? (
+              <button
+                onClick={() => setSpotifyModalOpen(true)}
+                className="text-sm text-glow font-body flex items-center gap-1 hover:opacity-80 transition-opacity"
+              >
+                <Plus className="w-4 h-4" /> Add from Spotify
+              </button>
+            ) : (
+              <button
+                onClick={spotify.connect}
+                className="text-sm text-glow font-body flex items-center gap-1 hover:opacity-80 transition-opacity"
+              >
+                <Music className="w-4 h-4" /> Connect Spotify
+              </button>
+            )}
           </div>
+
+          {!spotify.connected && !spotify.loading && (
+            <div className="p-4 rounded-xl glass border-glow/20 mb-4 flex items-center gap-3">
+              <div className="w-10 h-10 rounded-lg bg-[#1DB954]/20 flex items-center justify-center flex-shrink-0">
+                <Music className="w-5 h-5 text-[#1DB954]" />
+              </div>
+              <div className="flex-1">
+                <p className="text-sm font-body font-medium text-foreground">Connect Spotify</p>
+                <p className="text-xs text-muted-foreground font-body">Add soundtracks to your escapes</p>
+              </div>
+              <button
+                onClick={spotify.connect}
+                className="px-3 py-1.5 rounded-lg bg-[#1DB954] text-white text-xs font-body font-medium hover:bg-[#1ed760] transition-colors"
+              >
+                Connect
+              </button>
+            </div>
+          )}
 
           {tracks.length === 0 ? (
             <div className="p-6 rounded-xl glass text-center">
@@ -334,6 +367,14 @@ const AlbumDetail = () => {
           />
         )}
       </AnimatePresence>
+
+      {/* Spotify Search Modal */}
+      <SpotifySearchModal
+        open={spotifyModalOpen}
+        onClose={() => setSpotifyModalOpen(false)}
+        albumId={id!}
+        onTrackAdded={fetchAlbum}
+      />
     </div>
   );
 };
