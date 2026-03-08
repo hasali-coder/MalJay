@@ -1,11 +1,12 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "sonner";
-import { X, Loader2 } from "lucide-react";
+import { X, Loader2, Camera, Image as ImageIcon } from "lucide-react";
 
 interface Album {
   id: string;
@@ -29,6 +30,7 @@ interface EditAlbumDialogProps {
 const MOOD_OPTIONS = ["Chill", "Romantic", "Adventure", "Party", "Reflective", "Euphoric", "Nostalgic"];
 
 export const EditAlbumDialog = ({ open, onClose, album, onSaved }: EditAlbumDialogProps) => {
+  const { user } = useAuth();
   const [title, setTitle] = useState(album.title);
   const [location, setLocation] = useState(album.location || "");
   const [occasion, setOccasion] = useState(album.occasion || "");
@@ -38,6 +40,10 @@ export const EditAlbumDialog = ({ open, onClose, album, onSaved }: EditAlbumDial
   const [tags, setTags] = useState<string[]>(album.tags || []);
   const [tagInput, setTagInput] = useState("");
   const [saving, setSaving] = useState(false);
+  const [coverUrl, setCoverUrl] = useState(album.cover_url || "");
+  const [coverPreview, setCoverPreview] = useState<string | null>(null);
+  const [uploadingCover, setUploadingCover] = useState(false);
+  const coverInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (open) {
@@ -49,6 +55,8 @@ export const EditAlbumDialog = ({ open, onClose, album, onSaved }: EditAlbumDial
       setNotes(album.notes || "");
       setTags(album.tags || []);
       setTagInput("");
+      setCoverUrl(album.cover_url || "");
+      setCoverPreview(null);
     }
   }, [open, album]);
 
@@ -62,6 +70,51 @@ export const EditAlbumDialog = ({ open, onClose, album, onSaved }: EditAlbumDial
 
   const removeTag = (tag: string) => {
     setTags(tags.filter((t) => t !== tag));
+  };
+
+  const handleCoverSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file || !user) return;
+
+    if (!file.type.startsWith("image/")) {
+      toast.error("Please select an image file");
+      return;
+    }
+    if (file.size > 20 * 1024 * 1024) {
+      toast.error("Image too large (max 20MB)");
+      return;
+    }
+
+    // Show preview immediately
+    const preview = URL.createObjectURL(file);
+    setCoverPreview(preview);
+    setUploadingCover(true);
+
+    try {
+      const ext = file.name.split(".").pop() || "jpg";
+      const filePath = `${user.id}/${album.id}/cover-${Date.now()}.${ext}`;
+
+      const { error: storageError } = await supabase.storage
+        .from("media")
+        .upload(filePath, file, { contentType: file.type, upsert: true });
+
+      if (storageError) throw storageError;
+
+      const { data: urlData } = supabase.storage.from("media").getPublicUrl(filePath);
+      setCoverUrl(urlData.publicUrl);
+      toast.success("Cover photo uploaded");
+    } catch (err: any) {
+      toast.error("Failed to upload cover photo");
+      setCoverPreview(null);
+    } finally {
+      setUploadingCover(false);
+      e.target.value = "";
+    }
+  };
+
+  const removeCover = () => {
+    setCoverUrl("");
+    setCoverPreview(null);
   };
 
   const handleSave = async () => {
@@ -80,6 +133,7 @@ export const EditAlbumDialog = ({ open, onClose, album, onSaved }: EditAlbumDial
         mood: mood || null,
         notes: notes.trim() || null,
         tags: tags.length > 0 ? tags : null,
+        cover_url: coverUrl || null,
       })
       .eq("id", album.id);
 
@@ -93,12 +147,63 @@ export const EditAlbumDialog = ({ open, onClose, album, onSaved }: EditAlbumDial
     }
   };
 
+  const displayCover = coverPreview || coverUrl;
+
   return (
     <Dialog open={open} onOpenChange={(v) => !v && onClose()}>
       <DialogContent className="bg-card border-border max-w-md max-h-[90vh] overflow-y-auto">
         <DialogTitle className="font-display text-lg text-foreground">Edit Escape</DialogTitle>
 
         <div className="space-y-4 pt-2">
+          {/* Cover Photo */}
+          <div className="space-y-1.5">
+            <Label className="text-xs text-muted-foreground font-body">Cover Photo</Label>
+            <div className="relative w-full aspect-[16/9] rounded-xl overflow-hidden bg-muted/10 border border-border/30 group">
+              {displayCover ? (
+                <>
+                  <img src={displayCover} alt="Cover" className="w-full h-full object-cover" />
+                  <div className="absolute inset-0 bg-background/0 group-hover:bg-background/40 transition-colors flex items-center justify-center gap-2 opacity-0 group-hover:opacity-100">
+                    <button
+                      type="button"
+                      onClick={() => coverInputRef.current?.click()}
+                      className="w-10 h-10 rounded-full bg-background/80 flex items-center justify-center hover:bg-background transition-colors"
+                    >
+                      <Camera className="w-4 h-4 text-foreground" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={removeCover}
+                      className="w-10 h-10 rounded-full bg-background/80 flex items-center justify-center hover:bg-background transition-colors"
+                    >
+                      <X className="w-4 h-4 text-destructive" />
+                    </button>
+                  </div>
+                </>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => coverInputRef.current?.click()}
+                  className="w-full h-full flex flex-col items-center justify-center gap-2 hover:bg-muted/20 transition-colors"
+                >
+                  <ImageIcon className="w-8 h-8 text-muted-foreground" />
+                  <span className="text-xs text-muted-foreground font-body">Add cover photo</span>
+                </button>
+              )}
+              {uploadingCover && (
+                <div className="absolute inset-0 bg-background/60 flex items-center justify-center">
+                  <Loader2 className="w-6 h-6 text-primary animate-spin" />
+                </div>
+              )}
+            </div>
+            <input
+              ref={coverInputRef}
+              type="file"
+              accept="image/jpeg,image/png,image/webp,image/heic"
+              className="hidden"
+              onChange={handleCoverSelect}
+            />
+          </div>
+
           <div className="space-y-1.5">
             <Label className="text-xs text-muted-foreground font-body">Title</Label>
             <Input value={title} onChange={(e) => setTitle(e.target.value)} className="bg-background border-border font-body" />
@@ -177,7 +282,7 @@ export const EditAlbumDialog = ({ open, onClose, album, onSaved }: EditAlbumDial
             </button>
             <button
               onClick={handleSave}
-              disabled={saving}
+              disabled={saving || uploadingCover}
               className="flex-1 py-2.5 rounded-xl bg-primary text-primary-foreground text-sm font-body font-medium hover:opacity-90 transition-opacity disabled:opacity-50 flex items-center justify-center gap-2"
             >
               {saving && <Loader2 className="w-4 h-4 animate-spin" />}
