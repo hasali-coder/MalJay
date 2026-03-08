@@ -175,6 +175,28 @@ const Home = () => {
           </motion.div>
         </div>
 
+        {/* Time-of-day greeting card */}
+        <motion.div
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.2 }}
+          className="mb-8 p-4 rounded-2xl glass border-glow/10 flex items-center gap-4"
+        >
+          <div className="w-11 h-11 rounded-xl bg-gradient-warm flex items-center justify-center flex-shrink-0">
+            {getTimeOfDay().icon === "sun" && <Sun className="w-5 h-5 text-primary-foreground" />}
+            {getTimeOfDay().icon === "sunset" && <Sunset className="w-5 h-5 text-primary-foreground" />}
+            {getTimeOfDay().icon === "moon" && <Moon className="w-5 h-5 text-primary-foreground" />}
+          </div>
+          <div className="flex-1 min-w-0">
+            <p className="text-sm font-display font-semibold text-foreground">{getTimeOfDay().message}</p>
+            <p className="text-xs text-muted-foreground font-body mt-0.5">
+              {albums.length === 0
+                ? "Your escape journal awaits its first entry"
+                : `You have ${albums.length} escape${albums.length !== 1 ? "s" : ""} so far this year`}
+            </p>
+          </div>
+        </motion.div>
+
         {/* Insights */}
         <InsightsChart />
 
