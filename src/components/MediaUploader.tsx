@@ -30,7 +30,7 @@ const ACCEPTED_VIDEO_TYPES = ["video/mp4", "video/quicktime", "video/mov"];
 const ACCEPTED_TYPES = [...ACCEPTED_IMAGE_TYPES, ...ACCEPTED_VIDEO_TYPES];
 
 const compressImage = async (file: File, maxWidth = 1920, quality = 0.85): Promise<File> => {
-  if (file.size < 500 * 1024) return file; // Skip if < 500KB
+  if (file.size < 1024 * 1024) return file; // Skip if < 1MB
 
   return new Promise((resolve) => {
     const img = new Image();
