@@ -334,8 +334,52 @@ const AlbumDetail = () => {
             <h2 className="text-lg font-display font-semibold text-foreground flex items-center gap-2">
               <Image className="w-5 h-5 text-glow" /> Moments
             </h2>
-            <span className="text-sm text-muted-foreground font-body">{media.length} photos</span>
+            <div className="flex items-center gap-2">
+              {media.length > 0 && !selectMode && (
+                <button
+                  onClick={() => setSelectMode(true)}
+                  className="text-sm text-muted-foreground font-body hover:text-foreground transition-colors"
+                >
+                  Select
+                </button>
+              )}
+              {selectMode && (
+                <>
+                  <button
+                    onClick={() => {
+                      if (selectedIds.size === media.length) setSelectedIds(new Set());
+                      else setSelectedIds(new Set(media.map((m) => m.id)));
+                    }}
+                    className="text-xs text-primary font-body hover:opacity-80 transition-opacity"
+                  >
+                    {selectedIds.size === media.length ? "Deselect All" : "Select All"}
+                  </button>
+                  <button
+                    onClick={() => { setSelectMode(false); setSelectedIds(new Set()); }}
+                    className="text-xs text-muted-foreground font-body hover:text-foreground transition-colors"
+                  >
+                    Cancel
+                  </button>
+                </>
+              )}
+              {!selectMode && (
+                <span className="text-sm text-muted-foreground font-body">{media.length} photos</span>
+              )}
+            </div>
           </div>
+
+          {/* Select mode action bar */}
+          {selectMode && selectedIds.size > 0 && (
+            <div className="mb-4 p-3 rounded-xl glass border-destructive/20 flex items-center justify-between">
+              <span className="text-sm font-body text-foreground">{selectedIds.size} selected</span>
+              <button
+                onClick={deleteSelected}
+                className="px-4 py-1.5 rounded-lg bg-destructive text-destructive-foreground text-xs font-body font-medium hover:bg-destructive/90 transition-colors flex items-center gap-1.5"
+              >
+                <Trash2 className="w-3.5 h-3.5" /> Delete
+              </button>
+            </div>
+          )}
 
           {media.length === 0 ? (
             <div className="p-10 rounded-xl glass text-center">
@@ -353,8 +397,10 @@ const AlbumDetail = () => {
                     initial={{ opacity: 0, scale: 0.95 }}
                     animate={{ opacity: 1, scale: 1 }}
                     transition={{ delay: 0.1 + i * 0.03 }}
-                    className="relative aspect-[4/5] rounded-xl overflow-hidden group cursor-pointer"
-                    onClick={() => setLightboxIndex(i)}
+                    className={`relative aspect-[4/5] rounded-xl overflow-hidden group cursor-pointer ${
+                      selectMode && selectedIds.has(photo.id) ? "ring-2 ring-primary ring-offset-2 ring-offset-background" : ""
+                    }`}
+                    onClick={() => selectMode ? toggleSelect(photo.id) : setLightboxIndex(i)}
                   >
                     <img
                       src={photo.file_url}
@@ -362,7 +408,16 @@ const AlbumDetail = () => {
                       className="w-full h-full object-cover transition-all duration-500 group-hover:scale-[1.03] group-hover:brightness-110"
                       loading="lazy"
                     />
-                    {photo.is_favorite && (
+                    {selectMode && (
+                      <div className="absolute top-2 left-2 z-10">
+                        <div className={`w-6 h-6 rounded-full flex items-center justify-center transition-colors ${
+                          selectedIds.has(photo.id) ? "bg-primary" : "bg-background/60 border border-border"
+                        }`}>
+                          {selectedIds.has(photo.id) && <CheckCircle2 className="w-4 h-4 text-primary-foreground" />}
+                        </div>
+                      </div>
+                    )}
+                    {!selectMode && photo.is_favorite && (
                       <div className="absolute top-2 right-2">
                         <Heart className="w-4 h-4 text-glow fill-glow drop-shadow-md" />
                       </div>
