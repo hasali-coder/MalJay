@@ -22,6 +22,19 @@ const AllEscapes = () => {
   const { user } = useAuth();
   const [albums, setAlbums] = useState<Album[]>([]);
   const [loading, setLoading] = useState(true);
+  const [search, setSearch] = useState("");
+
+  const filtered = useMemo(() => {
+    if (!search.trim()) return albums;
+    const q = search.toLowerCase();
+    return albums.filter(
+      (a) =>
+        a.title.toLowerCase().includes(q) ||
+        a.location?.toLowerCase().includes(q) ||
+        a.occasion?.toLowerCase().includes(q) ||
+        a.mood?.toLowerCase().includes(q)
+    );
+  }, [albums, search]);
 
   useEffect(() => {
     if (!user) return;
