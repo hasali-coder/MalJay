@@ -31,6 +31,7 @@ const App = () => (
             <Route path="/forgot-password" element={<ForgotPassword />} />
             <Route path="/reset-password" element={<ResetPassword />} />
             <Route path="/home" element={<ProtectedRoute><Home /></ProtectedRoute>} />
+            <Route path="/settings" element={<ProtectedRoute><Settings /></ProtectedRoute>} />
             <Route path="/create" element={<ProtectedRoute><CreateAlbum /></ProtectedRoute>} />
             <Route path="/album/:id" element={<ProtectedRoute><AlbumDetail /></ProtectedRoute>} />
             <Route path="/escapes" element={<ProtectedRoute><AllEscapes /></ProtectedRoute>} />
