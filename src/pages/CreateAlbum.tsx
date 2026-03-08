@@ -56,7 +56,8 @@ const CreateAlbum = () => {
         notes: notes || null,
         tags: tags.length > 0 ? tags : null,
         user_id: user.id,
-      });
+        escape_date: escapeDate ? format(escapeDate, "yyyy-MM-dd") : null,
+      } as any);
       if (error) throw error;
       toast.success("Escapade created!");
       navigate("/home");
