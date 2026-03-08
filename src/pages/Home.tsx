@@ -149,6 +149,7 @@ const Home = () => {
           ))}
         </div>
       </div>
+      </div>
 
       {/* FAB */}
       <motion.button
