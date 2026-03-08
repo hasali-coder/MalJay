@@ -34,6 +34,13 @@ const getYearProgress = () => {
   const end = new Date(now.getFullYear(), 11, 31);
   return Math.round(((now.getTime() - start.getTime()) / (end.getTime() - start.getTime())) * 100);
 };
+const getTimeOfDay = () => {
+  const hour = new Date().getHours();
+  if (hour >= 5 && hour < 12) return { period: "morning", greeting: "Good morning", icon: "sun", message: "Start your day with a new escape" } as const;
+  if (hour >= 12 && hour < 17) return { period: "afternoon", greeting: "Good afternoon", icon: "sun", message: "Perfect time to capture moments" } as const;
+  if (hour >= 17 && hour < 21) return { period: "evening", greeting: "Good evening", icon: "sunset", message: "Reflect on today's adventures" } as const;
+  return { period: "night", greeting: "Good night", icon: "moon", message: "Relive your favorite escapes" } as const;
+};
 
 const Home = () => {
   const navigate = useNavigate();
