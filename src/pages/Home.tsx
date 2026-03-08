@@ -1,7 +1,7 @@
 import { useEffect, useState, useCallback } from "react";
 import { motion } from "framer-motion";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { Plus, MapPin, Music, Calendar, ChevronRight, LogOut, Settings, User } from "lucide-react";
+import { Plus, MapPin, Music, Calendar, ChevronRight, LogOut, Settings, User, Sun, Moon, Sunset } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { format } from "date-fns";
@@ -33,6 +33,13 @@ const getYearProgress = () => {
   const start = new Date(now.getFullYear(), 0, 1);
   const end = new Date(now.getFullYear(), 11, 31);
   return Math.round(((now.getTime() - start.getTime()) / (end.getTime() - start.getTime())) * 100);
+};
+const getTimeOfDay = () => {
+  const hour = new Date().getHours();
+  if (hour >= 5 && hour < 12) return { period: "morning", greeting: "Good morning", icon: "sun", message: "Start your day with a new escape" } as const;
+  if (hour >= 12 && hour < 17) return { period: "afternoon", greeting: "Good afternoon", icon: "sun", message: "Perfect time to capture moments" } as const;
+  if (hour >= 17 && hour < 21) return { period: "evening", greeting: "Good evening", icon: "sunset", message: "Reflect on today's adventures" } as const;
+  return { period: "night", greeting: "Good night", icon: "moon", message: "Relive your favorite escapes" } as const;
 };
 
 const Home = () => {
@@ -110,7 +117,7 @@ const Home = () => {
             </div>
             <div>
               <p className="text-sm text-muted-foreground font-body mb-0.5">
-                Welcome back{profile.display_name ? `, ${profile.display_name}` : ""}
+                {getTimeOfDay().greeting}{profile.display_name ? `, ${profile.display_name}` : ""}
               </p>
               <h1 className="text-2xl font-display font-bold text-foreground">Your Escapes</h1>
             </div>
@@ -167,6 +174,28 @@ const Home = () => {
             </div>
           </motion.div>
         </div>
+
+        {/* Time-of-day greeting card */}
+        <motion.div
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.2 }}
+          className="mb-8 p-4 rounded-2xl glass border-glow/10 flex items-center gap-4"
+        >
+          <div className="w-11 h-11 rounded-xl bg-gradient-warm flex items-center justify-center flex-shrink-0">
+            {getTimeOfDay().icon === "sun" && <Sun className="w-5 h-5 text-primary-foreground" />}
+            {getTimeOfDay().icon === "sunset" && <Sunset className="w-5 h-5 text-primary-foreground" />}
+            {getTimeOfDay().icon === "moon" && <Moon className="w-5 h-5 text-primary-foreground" />}
+          </div>
+          <div className="flex-1 min-w-0">
+            <p className="text-sm font-display font-semibold text-foreground">{getTimeOfDay().message}</p>
+            <p className="text-xs text-muted-foreground font-body mt-0.5">
+              {albums.length === 0
+                ? "Your escape journal awaits its first entry"
+                : `You have ${albums.length} escape${albums.length !== 1 ? "s" : ""} so far this year`}
+            </p>
+          </div>
+        </motion.div>
 
         {/* Insights */}
         <InsightsChart />
