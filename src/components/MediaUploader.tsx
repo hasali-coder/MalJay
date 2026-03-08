@@ -129,7 +129,7 @@ export const MediaUploader = ({ albumId, onUploadComplete }: MediaUploaderProps)
     );
   };
 
-  const uploadSingleFile = async (uploadFile: UploadingFile) => {
+  const uploadSingleFile = async (uploadFile: UploadingFile, sortOrder: number) => {
     if (!user) return;
 
     setFiles((prev) =>
@@ -166,16 +166,6 @@ export const MediaUploader = ({ albumId, onUploadComplete }: MediaUploaderProps)
 
       const { data: urlData } = supabase.storage.from("media").getPublicUrl(filePath);
 
-      // Get current max sort_order
-      const { data: maxOrderData } = await supabase
-        .from("media")
-        .select("sort_order")
-        .eq("album_id", albumId)
-        .order("sort_order", { ascending: false })
-        .limit(1);
-
-      const nextOrder = (maxOrderData?.[0]?.sort_order ?? -1) + 1;
-
       setFiles((prev) =>
         prev.map((f) => (f.id === uploadFile.id ? { ...f, progress: 85 } : f))
       );
@@ -185,7 +175,7 @@ export const MediaUploader = ({ albumId, onUploadComplete }: MediaUploaderProps)
         user_id: user.id,
         file_url: urlData.publicUrl,
         media_type: uploadFile.mediaType,
-        sort_order: nextOrder,
+        sort_order: sortOrder,
       });
 
       if (dbError) throw dbError;
