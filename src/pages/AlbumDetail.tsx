@@ -57,6 +57,8 @@ const AlbumDetail = () => {
   const [tracks, setTracks] = useState<Track[]>([]);
   const [loading, setLoading] = useState(true);
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
+  const [spotifyModalOpen, setSpotifyModalOpen] = useState(false);
+  const spotify = useSpotifyConnection();
 
   const fetchAlbum = useCallback(async () => {
     if (!id || !user) return;
