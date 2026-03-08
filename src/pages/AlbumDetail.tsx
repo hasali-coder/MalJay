@@ -138,6 +138,27 @@ const AlbumDetail = () => {
     navigate("/home");
   };
 
+  const handleCoverUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file || !id || !user) return;
+    setUploadingCover(true);
+    try {
+      const ext = file.name.split(".").pop();
+      const path = `${user.id}/covers/${id}.${ext}`;
+      const { error: uploadError } = await supabase.storage.from("media").upload(path, file, { upsert: true });
+      if (uploadError) throw uploadError;
+      const { data: { publicUrl } } = supabase.storage.from("media").getPublicUrl(path);
+      await supabase.from("albums").update({ cover_url: publicUrl }).eq("id", id);
+      setAlbum((prev) => prev ? { ...prev, cover_url: publicUrl } : prev);
+      toast.success("Cover photo updated");
+    } catch (err: any) {
+      toast.error(err.message || "Failed to upload cover");
+    } finally {
+      setUploadingCover(false);
+      if (coverInputRef.current) coverInputRef.current.value = "";
+    }
+  };
+
   const heroTitle = album?.location ? `${album.location} Escaped` : album?.title || "Your Escape";
   const coverUrl = album?.cover_url || media[0]?.file_url || "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=800&h=1000&fit=crop";
 
