@@ -108,6 +108,24 @@ const AlbumDetail = () => {
     toast.success("Photo deleted");
   };
 
+  const toggleSelect = (id: string) => {
+    setSelectedIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id); else next.add(id);
+      return next;
+    });
+  };
+
+  const deleteSelected = async () => {
+    if (selectedIds.size === 0) return;
+    const ids = Array.from(selectedIds);
+    await Promise.all(ids.map((mid) => supabase.from("media").delete().eq("id", mid)));
+    setMedia((prev) => prev.filter((m) => !selectedIds.has(m.id)));
+    toast.success(`${ids.length} photo${ids.length > 1 ? "s" : ""} deleted`);
+    setSelectedIds(new Set());
+    setSelectMode(false);
+  };
+
   const deleteAlbum = async () => {
     if (!id) return;
     await supabase.from("media").delete().eq("album_id", id);
