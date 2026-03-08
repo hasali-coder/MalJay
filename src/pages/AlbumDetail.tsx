@@ -377,6 +377,16 @@ const AlbumDetail = () => {
         albumId={id!}
         onTrackAdded={fetchAlbum}
       />
+
+      {/* Edit Album Dialog */}
+      {album && (
+        <EditAlbumDialog
+          open={editOpen}
+          onClose={() => setEditOpen(false)}
+          album={album}
+          onSaved={fetchAlbum}
+        />
+      )}
     </div>
   );
 };
