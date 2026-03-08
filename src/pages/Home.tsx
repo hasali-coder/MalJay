@@ -95,9 +95,25 @@ const Home = () => {
       <div className="max-w-[1200px] mx-auto px-4 sm:px-6">
         {/* Header */}
         <div className="pt-12 pb-6 flex items-start justify-between">
-          <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }}>
-            <p className="text-sm text-muted-foreground font-body mb-1">Welcome back</p>
-            <h1 className="text-2xl font-display font-bold text-foreground">Your Escapes</h1>
+          <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} className="flex items-center gap-3">
+            <div
+              className="w-11 h-11 rounded-full overflow-hidden bg-muted border border-border flex-shrink-0 cursor-pointer"
+              onClick={() => navigate("/settings")}
+            >
+              {profile.avatar_url ? (
+                <img src={profile.avatar_url} alt="Avatar" className="w-full h-full object-cover" />
+              ) : (
+                <div className="w-full h-full flex items-center justify-center">
+                  <User className="w-5 h-5 text-muted-foreground" />
+                </div>
+              )}
+            </div>
+            <div>
+              <p className="text-sm text-muted-foreground font-body mb-0.5">
+                Welcome back{profile.display_name ? `, ${profile.display_name}` : ""}
+              </p>
+              <h1 className="text-2xl font-display font-bold text-foreground">Your Escapes</h1>
+            </div>
           </motion.div>
           <div className="flex items-center gap-1 mt-1">
             <button
