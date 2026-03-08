@@ -201,10 +201,22 @@ export const MediaUploader = ({ albumId, onUploadComplete }: MediaUploaderProps)
 
     setIsUploading(true);
 
-    // Upload in parallel batches of 3
-    for (let i = 0; i < queued.length; i += 3) {
-      const batch = queued.slice(i, i + 3);
-      await Promise.all(batch.map(uploadSingleFile));
+    // Fetch max sort_order once before all uploads
+    const { data: maxOrderData } = await supabase
+      .from("media")
+      .select("sort_order")
+      .eq("album_id", albumId)
+      .order("sort_order", { ascending: false })
+      .limit(1);
+
+    let nextOrder = (maxOrderData?.[0]?.sort_order ?? -1) + 1;
+
+    // Upload in parallel batches
+    for (let i = 0; i < queued.length; i += PARALLEL_BATCH_SIZE) {
+      const batch = queued.slice(i, i + PARALLEL_BATCH_SIZE);
+      await Promise.allSettled(
+        batch.map((file, idx) => uploadSingleFile(file, nextOrder + i + idx))
+      );
     }
 
     setIsUploading(false);
@@ -215,7 +227,6 @@ export const MediaUploader = ({ albumId, onUploadComplete }: MediaUploaderProps)
 
     if (errorCount === 0) {
       toast.success(`${successCount} file${successCount > 1 ? "s" : ""} uploaded`);
-      // Clear completed files after a delay
       setTimeout(() => {
         setFiles((prev) => prev.filter((f) => f.status !== "done"));
       }, 1500);
