@@ -69,13 +69,13 @@ const AllEscapes = () => {
               <div key={i} className="h-24 rounded-2xl bg-card/60 animate-pulse" />
             ))}
           </div>
-        ) : albums.length === 0 ? (
+        ) : filtered.length === 0 ? (
           <div className="text-center py-20">
-            <p className="text-muted-foreground font-body">No escapes yet. Create your first one!</p>
+            <p className="text-muted-foreground font-body">{search ? "No escapes match your search" : "No escapes yet. Create your first one!"}</p>
           </div>
         ) : (
           <div className="space-y-4">
-            {albums.map((album, i) => (
+            {filtered.map((album, i) => (
               <motion.div
                 key={album.id}
                 initial={{ opacity: 0, y: 15 }}
