@@ -58,8 +58,9 @@ const Home = () => {
 
   return (
     <div className="min-h-screen bg-background grain pb-24">
+      <div className="max-w-[1200px] mx-auto px-4 sm:px-6">
       {/* Header */}
-      <div className="px-5 pt-12 pb-6">
+      <div className="pt-12 pb-6">
         <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }}>
           <p className="text-sm text-muted-foreground font-body mb-1">Welcome back</p>
           <h1 className="text-2xl font-display font-bold text-foreground">Your Escapes</h1>
