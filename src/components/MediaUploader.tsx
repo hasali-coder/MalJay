@@ -22,6 +22,7 @@ interface MediaUploaderProps {
 }
 
 const MAX_IMAGE_SIZE = 20 * 1024 * 1024; // 20MB
+const PARALLEL_BATCH_SIZE = 6;
 const MAX_VIDEO_SIZE = 50 * 1024 * 1024; // 50MB
 const MAX_VIDEO_DURATION = 60; // seconds
 const ACCEPTED_IMAGE_TYPES = ["image/jpeg", "image/png", "image/heic", "image/heif", "image/webp"];
