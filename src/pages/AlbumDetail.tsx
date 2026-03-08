@@ -17,6 +17,7 @@ import {
 import { toast } from "sonner";
 import { MediaUploader } from "@/components/MediaUploader";
 import { SpotifySearchModal, useSpotifyConnection } from "@/components/SpotifyIntegration";
+import { EditAlbumDialog } from "@/components/EditAlbumDialog";
 
 interface Album {
   id: string;
