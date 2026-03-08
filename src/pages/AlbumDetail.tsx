@@ -6,7 +6,7 @@ import {
   ArrowLeft, Heart, Play, MapPin, Calendar, Music, Plus, Share2,
   MoreHorizontal, Image, X, ChevronLeft, ChevronRight,
   Trash2, Edit3, Star, Sparkles, Loader2, CheckCircle2,
-  Pencil, PlusCircle, MessageSquare
+  Pencil, PlusCircle, MessageSquare, ImageIcon
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
