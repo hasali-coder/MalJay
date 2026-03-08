@@ -196,9 +196,19 @@ const AlbumDetail = () => {
                   </button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end" className="bg-card border-border">
+                  <DropdownMenuItem onClick={() => coverInputRef.current?.click()} className="gap-2 text-foreground">
+                    <ImageIcon className="w-4 h-4" /> {uploadingCover ? "Uploading…" : "Change Cover Photo"}
+                  </DropdownMenuItem>
                   <DropdownMenuItem onClick={() => setEditOpen(true)} className="gap-2 text-foreground"><Edit3 className="w-4 h-4" /> Edit Album</DropdownMenuItem>
                   <DropdownMenuItem onClick={() => setDeleteOpen(true)} className="gap-2 text-destructive"><Trash2 className="w-4 h-4" /> Delete Album</DropdownMenuItem>
                 </DropdownMenuContent>
+                <input
+                  ref={coverInputRef}
+                  type="file"
+                  accept="image/*"
+                  className="hidden"
+                  onChange={handleCoverUpload}
+                />
               </DropdownMenu>
             </div>
           </div>
