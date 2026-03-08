@@ -65,6 +65,8 @@ const AlbumDetail = () => {
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [selectMode, setSelectMode] = useState(false);
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
+  const [uploadingCover, setUploadingCover] = useState(false);
+  const coverInputRef = useRef<HTMLInputElement>(null);
   const spotify = useSpotifyConnection();
 
   const fetchAlbum = useCallback(async () => {
