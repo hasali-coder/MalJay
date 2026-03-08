@@ -110,7 +110,7 @@ const Home = () => {
             </div>
             <div>
               <p className="text-sm text-muted-foreground font-body mb-0.5">
-                Welcome back{profile.display_name ? `, ${profile.display_name}` : ""}
+                {getTimeOfDay().greeting}{profile.display_name ? `, ${profile.display_name}` : ""}
               </p>
               <h1 className="text-2xl font-display font-bold text-foreground">Your Escapes</h1>
             </div>
