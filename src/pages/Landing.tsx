@@ -57,7 +57,7 @@ const Landing = () => {
           </h1>
 
           <p className="text-lg sm:text-xl text-muted-foreground font-body leading-relaxed mb-10">
-            Your private escape capsule.
+            Our private escape capsule.
             <br />
             Save moments. Add soundtracks. Relive magic.
           </p>
