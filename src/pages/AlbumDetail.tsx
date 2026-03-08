@@ -34,7 +34,7 @@ const AlbumDetail = () => {
   return (
     <div className="min-h-screen bg-background grain pb-24">
       {/* Cover image */}
-      <div className="relative h-[45vh] overflow-hidden">
+      <div className="relative h-[45vh] max-h-[500px] overflow-hidden">
         <img
           src={mockAlbum.coverUrl}
           alt={mockAlbum.title}
@@ -72,99 +72,102 @@ const AlbumDetail = () => {
         </div>
       </div>
 
-      {/* Mood & Notes */}
-      <div className="px-5 pt-4 pb-2">
-        <div className="flex items-center gap-2 mb-3">
-          <span className="px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-body capitalize">{mockAlbum.mood}</span>
-          {mockAlbum.tags.map((tag) => (
-            <span key={tag} className="px-3 py-1 rounded-full bg-muted text-muted-foreground text-xs font-body">#{tag}</span>
-          ))}
+      {/* Content container – constrained on desktop */}
+      <div className="max-w-[1200px] mx-auto px-4 sm:px-6">
+        {/* Mood & Notes */}
+        <div className="pt-4 pb-2">
+          <div className="flex items-center gap-2 mb-3">
+            <span className="px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-body capitalize">{mockAlbum.mood}</span>
+            {mockAlbum.tags.map((tag) => (
+              <span key={tag} className="px-3 py-1 rounded-full bg-muted text-muted-foreground text-xs font-body">#{tag}</span>
+            ))}
+          </div>
+          {mockAlbum.notes && (
+            <p className="text-sm text-secondary-foreground font-body italic leading-relaxed">"{mockAlbum.notes}"</p>
+          )}
         </div>
-        {mockAlbum.notes && (
-          <p className="text-sm text-secondary-foreground font-body italic leading-relaxed">"{mockAlbum.notes}"</p>
-        )}
-      </div>
 
-      {/* Soundtrack section */}
-      <div className="px-5 py-6">
-        <div className="flex items-center justify-between mb-4">
-          <h2 className="text-lg font-display font-semibold text-foreground flex items-center gap-2">
-            <Music className="w-5 h-5 text-primary" /> Soundtrack
-          </h2>
-          <button className="text-sm text-primary font-body flex items-center gap-1">
-            <Plus className="w-4 h-4" /> Add
+        {/* Soundtrack section */}
+        <div className="py-6">
+          <div className="flex items-center justify-between mb-4">
+            <h2 className="text-lg font-display font-semibold text-foreground flex items-center gap-2">
+              <Music className="w-5 h-5 text-primary" /> Soundtrack
+            </h2>
+            <button className="text-sm text-primary font-body flex items-center gap-1">
+              <Plus className="w-4 h-4" /> Add
+            </button>
+          </div>
+
+          <div className="space-y-2">
+            {mockAlbum.tracks.map((track, i) => (
+              <motion.div
+                key={track.id}
+                initial={{ opacity: 0, x: -10 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ delay: 0.1 + i * 0.05 }}
+                className={`flex items-center gap-3 p-3 rounded-xl transition-all ${
+                  track.isMain ? "bg-primary/10 border border-primary/20" : "glass"
+                }`}
+              >
+                <div className={`w-10 h-10 rounded-lg flex items-center justify-center flex-shrink-0 ${
+                  track.isMain ? "bg-gradient-warm" : "bg-muted"
+                }`}>
+                  <Play className={`w-4 h-4 ${track.isMain ? "text-primary-foreground" : "text-muted-foreground"}`} />
+                </div>
+                <div className="flex-1 min-w-0">
+                  <p className="font-body font-medium text-foreground text-sm truncate">{track.name}</p>
+                  <p className="font-body text-xs text-muted-foreground truncate">{track.artist}</p>
+                </div>
+                {track.isMain && (
+                  <span className="text-xs text-primary font-body font-medium px-2 py-1 rounded-full bg-primary/10">Main</span>
+                )}
+              </motion.div>
+            ))}
+          </div>
+        </div>
+
+        {/* Photos Grid */}
+        <div className="py-4">
+          <div className="flex items-center justify-between mb-4">
+            <h2 className="text-lg font-display font-semibold text-foreground flex items-center gap-2">
+              <Image className="w-5 h-5 text-primary" /> Moments
+            </h2>
+            <span className="text-sm text-muted-foreground font-body">{mockAlbum.photos.length} photos</span>
+          </div>
+
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-2 sm:gap-3">
+            {mockAlbum.photos.map((photo, i) => (
+              <motion.div
+                key={photo.id}
+                initial={{ opacity: 0, scale: 0.95 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ delay: 0.2 + i * 0.05 }}
+                className="relative aspect-[4/5] max-h-[320px] rounded-xl overflow-hidden group cursor-pointer"
+              >
+                <img
+                  src={photo.url}
+                  alt={photo.caption}
+                  className="w-full h-full object-cover transition-all duration-500 group-hover:scale-[1.02] group-hover:brightness-110"
+                />
+                {photo.isFavorite && (
+                  <div className="absolute top-2 right-2">
+                    <Heart className="w-4 h-4 text-primary fill-primary" />
+                  </div>
+                )}
+                {photo.caption && (
+                  <div className="absolute bottom-0 left-0 right-0 p-2 bg-gradient-to-t from-background/80 to-transparent">
+                    <p className="text-xs text-foreground font-body truncate">{photo.caption}</p>
+                  </div>
+                )}
+              </motion.div>
+            ))}
+          </div>
+
+          {/* Add photos button */}
+          <button className="w-full mt-4 py-4 rounded-xl glass text-muted-foreground font-body flex items-center justify-center gap-2 hover:border-primary/20 transition-all">
+            <Plus className="w-5 h-5" /> Add Photos
           </button>
         </div>
-
-        <div className="space-y-2">
-          {mockAlbum.tracks.map((track, i) => (
-            <motion.div
-              key={track.id}
-              initial={{ opacity: 0, x: -10 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ delay: 0.1 + i * 0.05 }}
-              className={`flex items-center gap-3 p-3 rounded-xl transition-all ${
-                track.isMain ? "bg-primary/10 border border-primary/20" : "glass"
-              }`}
-            >
-              <div className={`w-10 h-10 rounded-lg flex items-center justify-center flex-shrink-0 ${
-                track.isMain ? "bg-gradient-warm" : "bg-muted"
-              }`}>
-                <Play className={`w-4 h-4 ${track.isMain ? "text-primary-foreground" : "text-muted-foreground"}`} />
-              </div>
-              <div className="flex-1 min-w-0">
-                <p className="font-body font-medium text-foreground text-sm truncate">{track.name}</p>
-                <p className="font-body text-xs text-muted-foreground truncate">{track.artist}</p>
-              </div>
-              {track.isMain && (
-                <span className="text-xs text-primary font-body font-medium px-2 py-1 rounded-full bg-primary/10">Main</span>
-              )}
-            </motion.div>
-          ))}
-        </div>
-      </div>
-
-      {/* Photos Grid */}
-      <div className="px-5 py-4">
-        <div className="flex items-center justify-between mb-4">
-          <h2 className="text-lg font-display font-semibold text-foreground flex items-center gap-2">
-            <Image className="w-5 h-5 text-primary" /> Moments
-          </h2>
-          <span className="text-sm text-muted-foreground font-body">{mockAlbum.photos.length} photos</span>
-        </div>
-
-        <div className="grid grid-cols-2 gap-2">
-          {mockAlbum.photos.map((photo, i) => (
-            <motion.div
-              key={photo.id}
-              initial={{ opacity: 0, scale: 0.95 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ delay: 0.2 + i * 0.05 }}
-              className="relative aspect-square rounded-xl overflow-hidden group"
-            >
-              <img
-                src={photo.url}
-                alt={photo.caption}
-                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-              />
-              {photo.isFavorite && (
-                <div className="absolute top-2 right-2">
-                  <Heart className="w-4 h-4 text-primary fill-primary" />
-                </div>
-              )}
-              {photo.caption && (
-                <div className="absolute bottom-0 left-0 right-0 p-2 bg-gradient-to-t from-background/80 to-transparent">
-                  <p className="text-xs text-foreground font-body truncate">{photo.caption}</p>
-                </div>
-              )}
-            </motion.div>
-          ))}
-        </div>
-
-        {/* Add photos button */}
-        <button className="w-full mt-4 py-4 rounded-xl glass text-muted-foreground font-body flex items-center justify-center gap-2 hover:border-primary/20 transition-all">
-          <Plus className="w-5 h-5" /> Add Photos
-        </button>
       </div>
     </div>
   );
