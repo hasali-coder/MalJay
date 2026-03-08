@@ -10,11 +10,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { format } from "date-fns";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
-import {
-  AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
-  AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
+import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger
 } from "@/components/ui/dropdown-menu";
@@ -402,22 +398,22 @@ const AlbumDetail = () => {
       )}
 
       {/* Delete Confirmation */}
-      <AlertDialog open={deleteOpen} onOpenChange={setDeleteOpen}>
-        <AlertDialogContent className="bg-card border-border">
-          <AlertDialogHeader>
-            <AlertDialogTitle className="font-display text-foreground">Delete this escape?</AlertDialogTitle>
-            <AlertDialogDescription className="font-body text-muted-foreground">
-              This will permanently delete the album, all photos, and soundtracks. This action cannot be undone.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel className="font-body">Cancel</AlertDialogCancel>
-            <AlertDialogAction onClick={deleteAlbum} className="bg-destructive text-destructive-foreground hover:bg-destructive/90 font-body">
+      <Dialog open={deleteOpen} onOpenChange={setDeleteOpen}>
+        <DialogContent className="bg-card border-border max-w-sm">
+          <DialogTitle className="font-display text-foreground">Delete this escape?</DialogTitle>
+          <DialogDescription className="font-body text-muted-foreground">
+            This will permanently delete the album, all photos, and soundtracks. This action cannot be undone.
+          </DialogDescription>
+          <div className="flex gap-3 pt-2">
+            <button onClick={() => setDeleteOpen(false)} className="flex-1 py-2.5 rounded-xl border border-border text-sm font-body text-muted-foreground hover:bg-muted/10 transition-colors">
+              Cancel
+            </button>
+            <button onClick={deleteAlbum} className="flex-1 py-2.5 rounded-xl bg-destructive text-destructive-foreground text-sm font-body font-medium hover:bg-destructive/90 transition-colors">
               Delete
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+            </button>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };
