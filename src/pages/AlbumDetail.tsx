@@ -59,6 +59,7 @@ const AlbumDetail = () => {
   const [loading, setLoading] = useState(true);
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   const [spotifyModalOpen, setSpotifyModalOpen] = useState(false);
+  const [editOpen, setEditOpen] = useState(false);
   const spotify = useSpotifyConnection();
 
   const fetchAlbum = useCallback(async () => {
