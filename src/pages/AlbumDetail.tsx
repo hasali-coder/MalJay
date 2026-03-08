@@ -277,9 +277,7 @@ const AlbumDetail = () => {
               <Image className="w-10 h-10 text-muted-foreground mx-auto mb-3" />
               <p className="text-sm text-muted-foreground font-body mb-1">No moments yet</p>
               <p className="text-xs text-muted-foreground font-body mb-4">Capture your first memory</p>
-              <button className="px-6 py-2.5 rounded-xl bg-glow/10 text-glow border border-glow/30 font-body text-sm hover:bg-glow/20 transition-colors">
-                <Plus className="w-4 h-4 inline mr-1.5" /> Add Photos
-              </button>
+              <MediaUploader albumId={id!} onUploadComplete={fetchAlbum} />
             </div>
           ) : (
             <>
@@ -314,10 +312,10 @@ const AlbumDetail = () => {
                 ))}
               </div>
 
-              {/* Add Photos CTA */}
-              <button className="w-full mt-5 py-4 rounded-xl border border-glow/20 bg-glow/5 text-glow font-body flex items-center justify-center gap-2 hover:bg-glow/10 hover:border-glow/30 transition-all text-sm font-medium">
-                <Plus className="w-5 h-5" /> Add Photos
-              </button>
+              {/* Upload CTA */}
+              <div className="mt-5">
+                <MediaUploader albumId={id!} onUploadComplete={fetchAlbum} />
+              </div>
             </>
           )}
         </section>
