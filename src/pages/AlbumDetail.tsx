@@ -1,11 +1,12 @@
 // Album Detail Page
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState, useCallback, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useNavigate, useParams } from "react-router-dom";
 import {
   ArrowLeft, Heart, Play, MapPin, Calendar, Music, Plus, Share2,
   MoreHorizontal, Image, X, ChevronLeft, ChevronRight,
-  Trash2, Edit3, Star, Sparkles, Loader2, CheckCircle2
+  Trash2, Edit3, Star, Sparkles, Loader2, CheckCircle2,
+  Pencil, PlusCircle, MessageSquare
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
@@ -422,6 +423,11 @@ const AlbumDetail = () => {
                         <Heart className="w-4 h-4 text-glow fill-glow drop-shadow-md" />
                       </div>
                     )}
+                    {!selectMode && photo.caption && (
+                      <div className="absolute top-2 left-2">
+                        <MessageSquare className="w-3.5 h-3.5 text-foreground/80 drop-shadow-md" />
+                      </div>
+                    )}
                     {photo.caption && (
                       <div className="absolute bottom-0 left-0 right-0 p-2 bg-gradient-to-t from-background/80 to-transparent">
                         <p className="text-xs text-foreground font-body truncate">{photo.caption}</p>
@@ -451,6 +457,10 @@ const AlbumDetail = () => {
             onNavigate={setLightboxIndex}
             onToggleFavorite={toggleFavorite}
             onDelete={deletePhoto}
+            onUpdateCaption={async (mediaId, caption) => {
+              await supabase.from("media").update({ caption }).eq("id", mediaId);
+              setMedia((prev) => prev.map((m) => m.id === mediaId ? { ...m, caption } : m));
+            }}
           />
         )}
       </AnimatePresence>
@@ -502,45 +512,125 @@ interface LightboxProps {
   onNavigate: (i: number) => void;
   onToggleFavorite: (id: string, current: boolean) => void;
   onDelete: (id: string) => void;
+  onUpdateCaption: (id: string, caption: string | null) => void;
 }
 
-const Lightbox = ({ media, index, onClose, onNavigate, onToggleFavorite, onDelete }: LightboxProps) => {
+const MAX_CAPTION_LENGTH = 200;
+
+const Lightbox = ({ media, index, onClose, onNavigate, onToggleFavorite, onDelete, onUpdateCaption }: LightboxProps) => {
   const item = media[index];
+  const [editing, setEditing] = useState(false);
+  const [captionDraft, setCaptionDraft] = useState(item.caption || "");
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  // Sync draft when navigating
+  useEffect(() => {
+    setCaptionDraft(item.caption || "");
+    setEditing(false);
+  }, [item.id, item.caption]);
+
+  useEffect(() => {
+    if (editing) inputRef.current?.focus();
+  }, [editing]);
 
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
+      if (editing) return; // don't intercept while editing
       if (e.key === "Escape") onClose();
       if (e.key === "ArrowLeft" && index > 0) onNavigate(index - 1);
       if (e.key === "ArrowRight" && index < media.length - 1) onNavigate(index + 1);
     };
     window.addEventListener("keydown", handler);
     return () => window.removeEventListener("keydown", handler);
-  }, [index, media.length, onClose, onNavigate]);
+  }, [index, media.length, onClose, onNavigate, editing]);
+
+  const saveCaption = () => {
+    const trimmed = captionDraft.trim();
+    onUpdateCaption(item.id, trimmed || null);
+    setEditing(false);
+  };
+
+  const cancelEdit = () => {
+    setCaptionDraft(item.caption || "");
+    setEditing(false);
+  };
 
   return (
     <motion.div
       initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
       className="fixed inset-0 z-50 bg-background/95 backdrop-blur-xl flex flex-col"
     >
-      {/* Top bar */}
-      <div className="flex items-center justify-between p-4">
-        <p className="text-sm text-muted-foreground font-body">{index + 1} / {media.length}</p>
-        <div className="flex items-center gap-2">
-          <button
-            onClick={() => onToggleFavorite(item.id, item.is_favorite)}
-            className="w-10 h-10 rounded-full glass flex items-center justify-center"
-          >
-            <Heart className={`w-4 h-4 ${item.is_favorite ? "text-glow fill-glow" : "text-muted-foreground"}`} />
-          </button>
-          <button
-            onClick={() => onDelete(item.id)}
-            className="w-10 h-10 rounded-full glass flex items-center justify-center"
-          >
-            <Trash2 className="w-4 h-4 text-destructive" />
-          </button>
-          <button onClick={onClose} className="w-10 h-10 rounded-full glass flex items-center justify-center">
-            <X className="w-5 h-5 text-foreground" />
-          </button>
+      {/* Top bar with caption */}
+      <div className="backdrop-blur-md bg-background/60 border-b border-border/20">
+        <div className="flex items-center justify-between p-4">
+          <p className="text-sm text-muted-foreground font-body font-medium shrink-0">{index + 1} / {media.length}</p>
+
+          {/* Caption area - center */}
+          <div className="flex-1 mx-4 min-w-0">
+            {editing ? (
+              <div className="flex items-center gap-2">
+                <div className="flex-1 relative">
+                  <input
+                    ref={inputRef}
+                    value={captionDraft}
+                    onChange={(e) => setCaptionDraft(e.target.value.slice(0, MAX_CAPTION_LENGTH))}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") saveCaption();
+                      if (e.key === "Escape") cancelEdit();
+                    }}
+                    placeholder="Write a note…"
+                    className="w-full bg-muted/20 border border-border/40 rounded-lg px-3 py-1.5 text-sm text-foreground font-body placeholder:text-muted-foreground/60 focus:outline-none focus:ring-1 focus:ring-glow/50"
+                    maxLength={MAX_CAPTION_LENGTH}
+                  />
+                  <span className="absolute right-2 top-1/2 -translate-y-1/2 text-[10px] text-muted-foreground/50 font-body">
+                    {captionDraft.length}/{MAX_CAPTION_LENGTH}
+                  </span>
+                </div>
+                <button onClick={saveCaption} className="px-3 py-1.5 rounded-lg bg-glow/20 text-glow text-xs font-body font-medium hover:bg-glow/30 transition-colors shrink-0">
+                  Save
+                </button>
+                <button onClick={cancelEdit} className="px-3 py-1.5 rounded-lg bg-muted/20 text-muted-foreground text-xs font-body hover:bg-muted/30 transition-colors shrink-0">
+                  Cancel
+                </button>
+              </div>
+            ) : (
+              <button
+                onClick={() => setEditing(true)}
+                className="flex items-center gap-1.5 max-w-full group"
+              >
+                {item.caption ? (
+                  <>
+                    <p className="text-sm text-foreground/90 font-body truncate">{item.caption}</p>
+                    <Pencil className="w-3 h-3 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity shrink-0" />
+                  </>
+                ) : (
+                  <>
+                    <PlusCircle className="w-3.5 h-3.5 text-muted-foreground/60 shrink-0" />
+                    <span className="text-sm text-muted-foreground/60 font-body italic">Add a note…</span>
+                  </>
+                )}
+              </button>
+            )}
+          </div>
+
+          {/* Action icons */}
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              onClick={() => onToggleFavorite(item.id, item.is_favorite)}
+              className="w-10 h-10 rounded-full glass flex items-center justify-center"
+            >
+              <Heart className={`w-4 h-4 ${item.is_favorite ? "text-glow fill-glow" : "text-muted-foreground"}`} />
+            </button>
+            <button
+              onClick={() => onDelete(item.id)}
+              className="w-10 h-10 rounded-full glass flex items-center justify-center"
+            >
+              <Trash2 className="w-4 h-4 text-destructive" />
+            </button>
+            <button onClick={onClose} className="w-10 h-10 rounded-full glass flex items-center justify-center">
+              <X className="w-5 h-5 text-foreground" />
+            </button>
+          </div>
         </div>
       </div>
 
@@ -557,7 +647,7 @@ const Lightbox = ({ media, index, onClose, onNavigate, onToggleFavorite, onDelet
           animate={{ opacity: 1, scale: 1 }}
           src={item.file_url}
           alt={item.caption || "Photo"}
-          className="max-h-[75vh] max-w-full object-contain rounded-lg"
+          className="max-h-[80vh] max-w-full object-contain rounded-lg"
         />
         {index < media.length - 1 && (
           <button onClick={() => onNavigate(index + 1)} className="absolute right-4 w-10 h-10 rounded-full glass flex items-center justify-center z-10">
@@ -565,13 +655,6 @@ const Lightbox = ({ media, index, onClose, onNavigate, onToggleFavorite, onDelet
           </button>
         )}
       </div>
-
-      {/* Caption */}
-      {item.caption && (
-        <div className="p-4 text-center">
-          <p className="text-sm text-foreground font-body">{item.caption}</p>
-        </div>
-      )}
     </motion.div>
   );
 };
