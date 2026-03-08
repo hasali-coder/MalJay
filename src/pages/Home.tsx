@@ -43,6 +43,7 @@ const Home = () => {
   const yearProgress = getYearProgress();
   const [albums, setAlbums] = useState<Album[]>([]);
   const [loading, setLoading] = useState(true);
+  const [profile, setProfile] = useState<{ display_name: string | null; avatar_url: string | null }>({ display_name: null, avatar_url: null });
 
   // Handle Spotify callback
   useEffect(() => {
