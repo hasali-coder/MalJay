@@ -67,6 +67,7 @@ const AlbumDetail = () => {
   const [selectMode, setSelectMode] = useState(false);
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [uploadingCover, setUploadingCover] = useState(false);
+  const [wrapOpen, setWrapOpen] = useState(false);
   const coverInputRef = useRef<HTMLInputElement>(null);
   const spotify = useSpotifyConnection();
 
