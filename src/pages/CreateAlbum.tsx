@@ -1,10 +1,14 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
 import { useNavigate } from "react-router-dom";
-import { ArrowLeft, MapPin, Calendar, Tag, FileText, Music, ChevronDown, X } from "lucide-react";
+import { ArrowLeft, MapPin, Calendar, Tag, FileText, Music, ChevronDown, X, CalendarIcon } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import { format } from "date-fns";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Calendar as CalendarPicker } from "@/components/ui/calendar";
+import { cn } from "@/lib/utils";
 
 const moods = ["chill", "hype", "romantic", "roadtrip", "nightlife"];
 const occasions = ["Date Night", "Birthday", "Road Trip", "Beach Day", "Anniversary", "Adventure", "Concert", "Weekend Escape"];
