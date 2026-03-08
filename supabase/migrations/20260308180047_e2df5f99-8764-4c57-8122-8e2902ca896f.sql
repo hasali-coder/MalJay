@@ -1,0 +1,1 @@
+ALTER TABLE public.albums ADD COLUMN escape_date date DEFAULT CURRENT_DATE;

@@ -18,6 +18,7 @@ export type Database = {
         Row: {
           cover_url: string | null
           created_at: string
+          escape_date: string | null
           id: string
           location: string | null
           mood: string | null
@@ -31,6 +32,7 @@ export type Database = {
         Insert: {
           cover_url?: string | null
           created_at?: string
+          escape_date?: string | null
           id?: string
           location?: string | null
           mood?: string | null
@@ -44,6 +46,7 @@ export type Database = {
         Update: {
           cover_url?: string | null
           created_at?: string
+          escape_date?: string | null
           id?: string
           location?: string | null
           mood?: string | null

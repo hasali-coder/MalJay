@@ -1,39 +1,21 @@
+import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { useNavigate } from "react-router-dom";
 import { Plus, MapPin, Music, Calendar, ChevronRight } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/contexts/AuthContext";
+import { format } from "date-fns";
 
-const mockAlbums = [
-  {
-    id: "1",
-    title: "Diani Escaped",
-    occasion: "Beach Getaway",
-    date: "Feb 14, 2026",
-    coverUrl: "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=400&h=500&fit=crop",
-    photoCount: 24,
-    trackCount: 8,
-    mood: "romantic",
-  },
-  {
-    id: "2",
-    title: "Nairobi Escaped",
-    occasion: "Date Night",
-    date: "Jan 28, 2026",
-    coverUrl: "https://images.unsplash.com/photo-1611348586804-61bf6c080437?w=400&h=500&fit=crop",
-    photoCount: 12,
-    trackCount: 5,
-    mood: "nightlife",
-  },
-  {
-    id: "3",
-    title: "Mombasa Escaped",
-    occasion: "Road Trip",
-    date: "Dec 20, 2025",
-    coverUrl: "https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?w=400&h=500&fit=crop",
-    photoCount: 48,
-    trackCount: 15,
-    mood: "roadtrip",
-  },
-];
+interface Album {
+  id: string;
+  title: string;
+  occasion: string | null;
+  escape_date: string | null;
+  cover_url: string | null;
+  mood: string | null;
+  location: string | null;
+  created_at: string;
+}
 
 const getQuarterInfo = () => {
   const now = new Date();
@@ -53,102 +35,161 @@ const getYearProgress = () => {
 
 const Home = () => {
   const navigate = useNavigate();
+  const { user } = useAuth();
   const { quarter, daysLeft } = getQuarterInfo();
   const yearProgress = getYearProgress();
+  const [albums, setAlbums] = useState<Album[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    if (!user) return;
+    const fetchAlbums = async () => {
+      const { data } = await supabase
+        .from("albums")
+        .select("*")
+        .eq("user_id", user.id)
+        .order("created_at", { ascending: false })
+        .limit(5);
+      setAlbums((data as any) || []);
+      setLoading(false);
+    };
+    fetchAlbums();
+
+    // Real-time subscription
+    const channel = supabase
+      .channel("albums-home")
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "albums", filter: `user_id=eq.${user.id}` },
+        () => { fetchAlbums(); }
+      )
+      .subscribe();
+
+    return () => { supabase.removeChannel(channel); };
+  }, [user]);
 
   return (
     <div className="min-h-screen bg-background grain pb-24">
       <div className="max-w-[1200px] mx-auto px-4 sm:px-6">
-      {/* Header */}
-      <div className="pt-12 pb-6">
-        <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }}>
-          <p className="text-sm text-muted-foreground font-body mb-1">Welcome back</p>
-          <h1 className="text-2xl font-display font-bold text-foreground">Your Escapes</h1>
-        </motion.div>
-      </div>
-
-      {/* Stats bar */}
-      <div className="mb-8">
-        <motion.div
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.1 }}
-          className="flex gap-3"
-        >
-          <div className="flex-1 p-4 rounded-2xl glass">
-            <p className="text-xs text-muted-foreground font-body mb-1">Q{quarter} Wrap</p>
-            <p className="text-xl font-display font-bold text-primary">{daysLeft}d</p>
-            <p className="text-xs text-muted-foreground font-body">left</p>
-          </div>
-          <div className="flex-1 p-4 rounded-2xl glass">
-            <p className="text-xs text-muted-foreground font-body mb-1">Year</p>
-            <div className="flex items-end gap-2">
-              <p className="text-xl font-display font-bold text-foreground">{yearProgress}%</p>
-            </div>
-            <div className="mt-2 h-1.5 rounded-full bg-muted overflow-hidden">
-              <motion.div
-                initial={{ width: 0 }}
-                animate={{ width: `${yearProgress}%` }}
-                transition={{ delay: 0.5, duration: 1 }}
-                className="h-full rounded-full bg-gradient-warm"
-              />
-            </div>
-          </div>
-          <div className="flex-1 p-4 rounded-2xl glass">
-            <p className="text-xs text-muted-foreground font-body mb-1">Escapes</p>
-            <p className="text-xl font-display font-bold text-foreground">{mockAlbums.length}</p>
-            <p className="text-xs text-muted-foreground font-body">total</p>
-          </div>
-        </motion.div>
-      </div>
-
-      {/* Recent Albums */}
-      <div className="mb-6">
-        <div className="flex items-center justify-between mb-4">
-          <h2 className="text-lg font-display font-semibold text-foreground">Recent Escapes</h2>
-          <button className="text-sm text-primary font-body flex items-center gap-1">
-            See all <ChevronRight className="w-4 h-4" />
-          </button>
+        {/* Header */}
+        <div className="pt-12 pb-6">
+          <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }}>
+            <p className="text-sm text-muted-foreground font-body mb-1">Welcome back</p>
+            <h1 className="text-2xl font-display font-bold text-foreground">Your Escapes</h1>
+          </motion.div>
         </div>
 
-        <div className="space-y-4">
-          {mockAlbums.map((album, i) => (
-            <motion.div
-              key={album.id}
-              initial={{ opacity: 0, y: 15 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.15 + i * 0.1 }}
-              onClick={() => navigate(`/album/${album.id}`)}
-              className="flex gap-4 p-3 rounded-2xl glass cursor-pointer group hover:border-primary/20 transition-all"
-            >
-              <div className="w-20 h-20 rounded-xl overflow-hidden flex-shrink-0">
-                <img
-                  src={album.coverUrl}
-                  alt={album.title}
-                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+        {/* Stats bar */}
+        <div className="mb-8">
+          <motion.div
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.1 }}
+            className="flex gap-3"
+          >
+            <div className="flex-1 p-4 rounded-2xl glass">
+              <p className="text-xs text-muted-foreground font-body mb-1">Q{quarter} Wrap</p>
+              <p className="text-xl font-display font-bold text-primary">{daysLeft}d</p>
+              <p className="text-xs text-muted-foreground font-body">left</p>
+            </div>
+            <div className="flex-1 p-4 rounded-2xl glass">
+              <p className="text-xs text-muted-foreground font-body mb-1">Year</p>
+              <div className="flex items-end gap-2">
+                <p className="text-xl font-display font-bold text-foreground">{yearProgress}%</p>
+              </div>
+              <div className="mt-2 h-1.5 rounded-full bg-muted overflow-hidden">
+                <motion.div
+                  initial={{ width: 0 }}
+                  animate={{ width: `${yearProgress}%` }}
+                  transition={{ delay: 0.5, duration: 1 }}
+                  className="h-full rounded-full bg-gradient-warm"
                 />
               </div>
-              <div className="flex-1 min-w-0 py-0.5">
-                <h3 className="font-display font-semibold text-foreground truncate">{album.title}</h3>
-                <p className="text-sm text-muted-foreground font-body flex items-center gap-1.5 mt-0.5">
-                  <MapPin className="w-3 h-3" />
-                  {album.occasion}
-                </p>
-                <div className="flex items-center gap-3 mt-2">
-                  <span className="text-xs text-muted-foreground font-body flex items-center gap-1">
-                    <Calendar className="w-3 h-3" />
-                    {album.date}
-                  </span>
-                  <span className="text-xs text-muted-foreground font-body flex items-center gap-1">
-                    <Music className="w-3 h-3" />
-                    {album.trackCount} tracks
-                  </span>
-                </div>
-              </div>
-            </motion.div>
-          ))}
+            </div>
+            <div className="flex-1 p-4 rounded-2xl glass">
+              <p className="text-xs text-muted-foreground font-body mb-1">Escapes</p>
+              <p className="text-xl font-display font-bold text-foreground">{albums.length}</p>
+              <p className="text-xs text-muted-foreground font-body">total</p>
+            </div>
+          </motion.div>
         </div>
-      </div>
+
+        {/* Recent Albums */}
+        <div className="mb-6">
+          <div className="flex items-center justify-between mb-4">
+            <h2 className="text-lg font-display font-semibold text-foreground">Recent Escapes</h2>
+            <button
+              onClick={() => navigate("/escapes")}
+              className="text-sm text-primary font-body flex items-center gap-1"
+            >
+              See all <ChevronRight className="w-4 h-4" />
+            </button>
+          </div>
+
+          {loading ? (
+            <div className="space-y-4">
+              {[1, 2, 3].map((i) => (
+                <div key={i} className="h-24 rounded-2xl bg-card/60 animate-pulse" />
+              ))}
+            </div>
+          ) : albums.length === 0 ? (
+            <div className="text-center py-12 rounded-2xl glass">
+              <p className="text-muted-foreground font-body mb-3">No escapes yet</p>
+              <button
+                onClick={() => navigate("/create")}
+                className="px-5 py-2.5 rounded-xl bg-gradient-warm text-primary-foreground font-body font-medium text-sm"
+              >
+                Create your first escape
+              </button>
+            </div>
+          ) : (
+            <div className="space-y-4">
+              {albums.map((album, i) => (
+                <motion.div
+                  key={album.id}
+                  initial={{ opacity: 0, y: 15 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.15 + i * 0.1 }}
+                  onClick={() => navigate(`/album/${album.id}`)}
+                  className="flex gap-4 p-3 rounded-2xl glass cursor-pointer group hover:border-primary/20 transition-all"
+                >
+                  <div className="w-20 h-20 rounded-xl overflow-hidden flex-shrink-0 bg-muted">
+                    {album.cover_url ? (
+                      <img
+                        src={album.cover_url}
+                        alt={album.title}
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                      />
+                    ) : (
+                      <div className="w-full h-full bg-gradient-warm opacity-60" />
+                    )}
+                  </div>
+                  <div className="flex-1 min-w-0 py-0.5">
+                    <h3 className="font-display font-semibold text-foreground truncate">{album.title}</h3>
+                    <p className="text-sm text-muted-foreground font-body flex items-center gap-1.5 mt-0.5">
+                      <MapPin className="w-3 h-3" />
+                      {album.occasion || album.location || "—"}
+                    </p>
+                    <div className="flex items-center gap-3 mt-2">
+                      <span className="text-xs text-muted-foreground font-body flex items-center gap-1">
+                        <Calendar className="w-3 h-3" />
+                        {album.escape_date
+                          ? format(new Date(album.escape_date), "MMM d, yyyy")
+                          : format(new Date(album.created_at), "MMM d, yyyy")}
+                      </span>
+                      {album.mood && (
+                        <span className="text-xs text-muted-foreground font-body flex items-center gap-1">
+                          <Music className="w-3 h-3" />
+                          {album.mood}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                </motion.div>
+              ))}
+            </div>
+          )}
+        </div>
       </div>
 
       {/* FAB */}
