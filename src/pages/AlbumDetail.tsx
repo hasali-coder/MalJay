@@ -423,6 +423,11 @@ const AlbumDetail = () => {
                         <Heart className="w-4 h-4 text-glow fill-glow drop-shadow-md" />
                       </div>
                     )}
+                    {!selectMode && photo.caption && (
+                      <div className="absolute top-2 left-2">
+                        <MessageSquare className="w-3.5 h-3.5 text-foreground/80 drop-shadow-md" />
+                      </div>
+                    )}
                     {photo.caption && (
                       <div className="absolute bottom-0 left-0 right-0 p-2 bg-gradient-to-t from-background/80 to-transparent">
                         <p className="text-xs text-foreground font-body truncate">{photo.caption}</p>
