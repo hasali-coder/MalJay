@@ -5,7 +5,7 @@ import { useNavigate, useParams } from "react-router-dom";
 import {
   ArrowLeft, Heart, Play, MapPin, Calendar, Music, Plus, Share2,
   MoreHorizontal, Image, X, ChevronLeft, ChevronRight,
-  Trash2, Edit3, Star, Sparkles, Loader2
+  Trash2, Edit3, Star, Sparkles, Loader2, CheckCircle2
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
