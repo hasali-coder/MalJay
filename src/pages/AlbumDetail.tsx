@@ -618,24 +618,28 @@ const Lightbox = ({ media, index, onClose, onNavigate, onToggleFavorite, onDelet
                 <div className="flex-1 relative">
                   <input
                     ref={inputRef}
+                    dir="ltr"
                     value={captionDraft}
                     onChange={(e) => setCaptionDraft(e.target.value.slice(0, MAX_CAPTION_LENGTH))}
                     onKeyDown={(e) => {
-                      if (e.key === "Enter") saveCaption();
-                      if (e.key === "Escape") cancelEdit();
+                      if (e.key === "Enter") { e.preventDefault(); saveCaption(); }
+                      if (e.key === "Escape") { e.preventDefault(); cancelEdit(); }
                     }}
                     placeholder="Write a note…"
-                    className="w-full bg-muted/20 border border-border/40 rounded-lg px-3 py-1.5 text-sm text-foreground font-body placeholder:text-muted-foreground/60 focus:outline-none focus:ring-1 focus:ring-glow/50"
+                    className="w-full bg-background/80 border border-border/60 rounded-lg pl-3 pr-14 py-2 text-sm text-foreground font-body placeholder:text-muted-foreground/60 focus:outline-none focus:ring-2 focus:ring-glow/50"
+                    style={{ direction: 'ltr', textAlign: 'left', unicodeBidi: 'plaintext' }}
                     maxLength={MAX_CAPTION_LENGTH}
+                    autoComplete="off"
+                    autoCorrect="on"
                   />
-                  <span className="absolute right-2 top-1/2 -translate-y-1/2 text-[10px] text-muted-foreground/50 font-body">
+                  <span className="absolute right-2 top-1/2 -translate-y-1/2 text-[10px] text-muted-foreground/50 font-body pointer-events-none">
                     {captionDraft.length}/{MAX_CAPTION_LENGTH}
                   </span>
                 </div>
-                <button onClick={saveCaption} className="px-3 py-1.5 rounded-lg bg-glow/20 text-glow text-xs font-body font-medium hover:bg-glow/30 transition-colors shrink-0">
+                <button onClick={saveCaption} className="px-3 py-2 rounded-lg bg-glow/20 text-glow text-xs font-body font-medium hover:bg-glow/30 transition-colors shrink-0">
                   Save
                 </button>
-                <button onClick={cancelEdit} className="px-3 py-1.5 rounded-lg bg-muted/20 text-muted-foreground text-xs font-body hover:bg-muted/30 transition-colors shrink-0">
+                <button onClick={cancelEdit} className="px-3 py-2 rounded-lg bg-muted/20 text-muted-foreground text-xs font-body hover:bg-muted/30 transition-colors shrink-0">
                   Cancel
                 </button>
               </div>
