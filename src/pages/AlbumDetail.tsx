@@ -568,6 +568,7 @@ const Lightbox = ({ media, index, onClose, onNavigate, onToggleFavorite, onDelet
   const [editing, setEditing] = useState(false);
   const [captionDraft, setCaptionDraft] = useState(item.caption || "");
   const inputRef = useRef<HTMLInputElement>(null);
+  const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false);
 
   // Sync draft when navigating
   useEffect(() => {
