@@ -568,6 +568,7 @@ const Lightbox = ({ media, index, onClose, onNavigate, onToggleFavorite, onDelet
   const [editing, setEditing] = useState(false);
   const [captionDraft, setCaptionDraft] = useState(item.caption || "");
   const inputRef = useRef<HTMLInputElement>(null);
+  const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false);
 
   // Sync draft when navigating
   useEffect(() => {
@@ -695,8 +696,9 @@ const Lightbox = ({ media, index, onClose, onNavigate, onToggleFavorite, onDelet
               <Download className="w-4 h-4 text-foreground" />
             </button>
             <button
-              onClick={() => onDelete(item.id)}
+              onClick={() => setConfirmDeleteOpen(true)}
               className="w-10 h-10 rounded-full glass flex items-center justify-center"
+              title="Delete photo"
             >
               <Trash2 className="w-4 h-4 text-destructive" />
             </button>
@@ -728,6 +730,27 @@ const Lightbox = ({ media, index, onClose, onNavigate, onToggleFavorite, onDelet
           </button>
         )}
       </div>
+
+      {/* Delete Photo Confirmation */}
+      <Dialog open={confirmDeleteOpen} onOpenChange={setConfirmDeleteOpen}>
+        <DialogContent className="bg-card border-border max-w-sm">
+          <DialogTitle className="font-display text-foreground">Delete this photo?</DialogTitle>
+          <DialogDescription className="font-body text-muted-foreground">
+            This will permanently remove the photo from the album. This action cannot be undone.
+          </DialogDescription>
+          <div className="flex gap-3 pt-2">
+            <button onClick={() => setConfirmDeleteOpen(false)} className="flex-1 py-2.5 rounded-xl border border-border text-sm font-body text-muted-foreground hover:bg-muted/10 transition-colors">
+              Cancel
+            </button>
+            <button
+              onClick={() => { onDelete(item.id); setConfirmDeleteOpen(false); }}
+              className="flex-1 py-2.5 rounded-xl bg-destructive text-destructive-foreground text-sm font-body font-medium hover:bg-destructive/90 transition-colors"
+            >
+              Delete
+            </button>
+          </div>
+        </DialogContent>
+      </Dialog>
     </motion.div>
   );
 };
