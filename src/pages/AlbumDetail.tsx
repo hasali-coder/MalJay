@@ -672,6 +672,29 @@ const Lightbox = ({ media, index, onClose, onNavigate, onToggleFavorite, onDelet
               <Heart className={`w-4 h-4 ${item.is_favorite ? "text-glow fill-glow" : "text-muted-foreground"}`} />
             </button>
             <button
+              onClick={async () => {
+                try {
+                  const res = await fetch(item.file_url);
+                  const blob = await res.blob();
+                  const url = URL.createObjectURL(blob);
+                  const a = document.createElement("a");
+                  a.href = url;
+                  const ext = (item.file_url.split("?")[0].split(".").pop() || "jpg").toLowerCase();
+                  a.download = `${item.caption?.replace(/[^a-z0-9]/gi, "_").slice(0, 40) || `photo-${index + 1}`}.${ext}`;
+                  document.body.appendChild(a);
+                  a.click();
+                  a.remove();
+                  URL.revokeObjectURL(url);
+                } catch {
+                  window.open(item.file_url, "_blank");
+                }
+              }}
+              className="w-10 h-10 rounded-full glass flex items-center justify-center"
+              title="Download photo"
+            >
+              <Download className="w-4 h-4 text-foreground" />
+            </button>
+            <button
               onClick={() => onDelete(item.id)}
               className="w-10 h-10 rounded-full glass flex items-center justify-center"
             >
