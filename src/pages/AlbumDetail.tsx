@@ -696,8 +696,9 @@ const Lightbox = ({ media, index, onClose, onNavigate, onToggleFavorite, onDelet
               <Download className="w-4 h-4 text-foreground" />
             </button>
             <button
-              onClick={() => onDelete(item.id)}
+              onClick={() => setConfirmDeleteOpen(true)}
               className="w-10 h-10 rounded-full glass flex items-center justify-center"
+              title="Delete photo"
             >
               <Trash2 className="w-4 h-4 text-destructive" />
             </button>
