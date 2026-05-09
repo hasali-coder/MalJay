@@ -730,6 +730,27 @@ const Lightbox = ({ media, index, onClose, onNavigate, onToggleFavorite, onDelet
           </button>
         )}
       </div>
+
+      {/* Delete Photo Confirmation */}
+      <Dialog open={confirmDeleteOpen} onOpenChange={setConfirmDeleteOpen}>
+        <DialogContent className="bg-card border-border max-w-sm">
+          <DialogTitle className="font-display text-foreground">Delete this photo?</DialogTitle>
+          <DialogDescription className="font-body text-muted-foreground">
+            This will permanently remove the photo from the album. This action cannot be undone.
+          </DialogDescription>
+          <div className="flex gap-3 pt-2">
+            <button onClick={() => setConfirmDeleteOpen(false)} className="flex-1 py-2.5 rounded-xl border border-border text-sm font-body text-muted-foreground hover:bg-muted/10 transition-colors">
+              Cancel
+            </button>
+            <button
+              onClick={() => { onDelete(item.id); setConfirmDeleteOpen(false); }}
+              className="flex-1 py-2.5 rounded-xl bg-destructive text-destructive-foreground text-sm font-body font-medium hover:bg-destructive/90 transition-colors"
+            >
+              Delete
+            </button>
+          </div>
+        </DialogContent>
+      </Dialog>
     </motion.div>
   );
 };
